@@ -49,7 +49,7 @@ namespace RGuang
         /// <summary>
         /// 版本
         /// </summary>
-        public const string Version = "1.1.1";
+        public const string Version = "1.1.23";
 
         /// <summary>
         /// True懒加载、初始化
@@ -224,7 +224,7 @@ namespace RGuang
             {
                 m_Models.Add(key, model);
                 model.SetModelHub(this);
-                ICanInit checkInit = (model as ICanInit);
+                ICanInit checkInit = model;
                 if (checkInit != null && checkInit.LazyInit == false && checkInit.Initialzed == false)
                 {
                     checkInit.Init();
@@ -270,7 +270,7 @@ namespace RGuang
             {
                 m_System.Add(key, system);
                 system.SetModelHub(this);
-                ICanInit checkInit = (system as ICanInit);
+                ICanInit checkInit = system;
                 if (checkInit != null && checkInit.LazyInit == false && checkInit.Initialzed == false)
                 {
                     checkInit.Init();
@@ -316,7 +316,7 @@ namespace RGuang
             {
                 m_Utilities.Add(key, utility);
                 utility.SetModelHub(this);
-                ICanInit checkInit = (utility as ICanInit);
+                ICanInit checkInit = utility;
                 if (checkInit != null && checkInit.LazyInit == false && checkInit.Initialzed == false)
                 {
                     checkInit.Init();
@@ -350,7 +350,7 @@ namespace RGuang
         {
             if (m_Models.TryGetValue(typeof(M), out var ret))
             {
-                ICanInit checkInit = (ret as ICanInit);
+                ICanInit checkInit = ret;
                 if (checkInit != null && checkInit.LazyInit && checkInit.Initialzed == false)
                 {
                     checkInit.Init();
@@ -368,7 +368,7 @@ namespace RGuang
         {
             if (m_System.TryGetValue(typeof(S), out var ret))
             {
-                ICanInit checkInit = (ret as ICanInit);
+                ICanInit checkInit = ret;
                 if (checkInit != null && checkInit.LazyInit && checkInit.Initialzed == false)
                 {
                     checkInit.Init();
@@ -387,7 +387,7 @@ namespace RGuang
 
             if (m_Utilities.TryGetValue(typeof(U), out var ret))
             {
-                ICanInit checkInit = (ret as ICanInit);
+                ICanInit checkInit = ret;
                 if (checkInit != null && checkInit.LazyInit && checkInit.Initialzed == false)
                 {
                     checkInit.Init();
@@ -1109,7 +1109,7 @@ namespace RGuang
     public static class RemoverExtension
     {
 #if UNITY_5_6_OR_NEWER
-        static T GetOrAddComponent<T>(UnityEngine.GameObject gameObject) where T : UnityEngine.Component
+        private static T GetOrAddComponent<T>(UnityEngine.GameObject gameObject) where T : UnityEngine.Component
         {
             var trigger = gameObject.GetComponent<T>();
             if (!trigger)

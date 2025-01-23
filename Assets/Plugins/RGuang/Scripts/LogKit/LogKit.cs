@@ -137,7 +137,7 @@ namespace RGuang.LogKit
 
 
     #region ILogger 接口， log配置
-    interface ILogger
+    internal interface ILogger
     {
         /// <summary>
         /// 普通日志信息
@@ -293,13 +293,14 @@ namespace RGuang.LogKit
         /// <summary>
         /// unity类型的输出日志
         /// </summary>
-        class UnityLogger : ILogger
+        private class UnityLogger : ILogger
         {
             ~UnityLogger()
             {
                 Dispose();
             }
-            Type type = Type.GetType("UnityEngine.Debug, UnityEngine");
+
+            private Type type = Type.GetType("UnityEngine.Debug, UnityEngine");
             public UnityLogger() => UnityEngine.Application.logMessageReceivedThreaded += OnUnityLogReceivedThreaded;
 
             /**
@@ -407,7 +408,7 @@ namespace RGuang.LogKit
         /// <summary>
         /// 控制台类型的输出日志
         /// </summary>
-        class ConsoleLogger : ILogger
+        private class ConsoleLogger : ILogger
         {
             ~ConsoleLogger()
             {
@@ -1145,7 +1146,7 @@ namespace RGuang.LogKit
         /// <param name="encoding"><编码/param>
         /// <param name="append">true追加写入数据，false覆盖原有数据</param>
         /// <param name="errorCallback">异常回调</param>
-        static void WriteFileByFileWriter(string path, string context, Encoding encoding, bool append)
+        private static void WriteFileByFileWriter(string path, string context, Encoding encoding, bool append)
         {
 
             if (File.Exists(path) == false)

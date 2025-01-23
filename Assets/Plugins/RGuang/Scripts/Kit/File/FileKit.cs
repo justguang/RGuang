@@ -24,12 +24,6 @@ namespace RGuang.Kit
                 return result;
             }
 
-            if (File.Exists(path) == false)
-            {
-                errorCallback?.Invoke($"读取文件失败！不存在的文件路径=[{path}]");
-                return result;
-            }
-
             try
             {
                 result = File.ReadAllText(path, encoding);
@@ -59,11 +53,6 @@ namespace RGuang.Kit
                 return null;
             }
 
-            if (File.Exists(path) == false)
-            {
-                errorCallback?.Invoke($"读取文件失败！不存在的文件路径=[{path}]");
-                return null;
-            }
 
             try
             {
@@ -98,11 +87,6 @@ namespace RGuang.Kit
                 return result;
             }
 
-            if (File.Exists(path) == false)
-            {
-                errorCallback?.Invoke($"读取文件失败！不存在的文件路径=[{path}]");
-                return result;
-            }
 
             try
             {
@@ -139,11 +123,6 @@ namespace RGuang.Kit
                 return result;
             }
 
-            if (File.Exists(path) == false)
-            {
-                errorCallback?.Invoke($"读取文件失败！不存在的文件路径=[{path}]");
-                return result;
-            }
 
             try
             {
@@ -176,12 +155,6 @@ namespace RGuang.Kit
             if (string.IsNullOrWhiteSpace(path))
             {
                 errorCallback?.Invoke($"读取文件失败！无效文件路径");
-                return result;
-            }
-
-            if (File.Exists(path) == false)
-            {
-                errorCallback?.Invoke($"读取文件失败！不存在的文件路径=[{path}]");
                 return result;
             }
 

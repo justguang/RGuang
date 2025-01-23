@@ -1,21 +1,21 @@
 using System;
-
-
 namespace RGuang.Kit
 {
+
+
     /// <summary>
     /// 排序
     /// </summary>
     public static class SortKit
     {
-        static void Swap(ref int a, ref int b)
+        private static void Swap(ref int a, ref int b)
         {
             int tmp = a;
             a = b;
             b = tmp;
         }
 
-        static void Swap<T>(ref T a, ref T b)
+        private static void Swap<T>(ref T a, ref T b)
         {
             T tmp = a;
             a = b;
@@ -174,7 +174,8 @@ namespace RGuang.Kit
                 QuickSort(arr, pivotIndex + 1, high);
             }
         }
-        static int Partition(int[] arr, int low, int high)
+
+        private static int Partition(int[] arr, int low, int high)
         {
             int pivot = arr[high];
             int i = low - 1;
@@ -189,7 +190,8 @@ namespace RGuang.Kit
             Swap(ref arr[i + 1], ref arr[high]);
             return i + 1;
         }
-        static int Partition<T>(T[] arr, int low, int high) where T : IComparable<T>
+
+        private static int Partition<T>(T[] arr, int low, int high) where T : IComparable<T>
         {
             T pivotValue = arr[high];
             int i = low - 1;
@@ -224,7 +226,8 @@ namespace RGuang.Kit
             MergeSort(arr, mid + 1, right);
             Merge(arr, left, mid, right);
         }
-        static void Merge(int[] arr, int left, int mid, int right)
+
+        private static void Merge(int[] arr, int left, int mid, int right)
         {
             int[] tmp = new int[right - left + 1];
             int i = left;

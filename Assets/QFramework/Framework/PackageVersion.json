@@ -1,6 +1,6 @@
 {
     "Id": "",
-    "Version": "v1.0.173",
+    "Version": "v1.0.174",
     "Type": 0,
     "AccessRight": 0,
     "DownloadUrl": "",
@@ -11,10 +11,10 @@
     ],
     "DocUrl": "https://liangxiegame.com",
     "Readme": {
-        "version": "v1.0.173",
-        "content": "CodeGenKit：Bind 支持 GameObject 类型",
+        "version": "v1.0.174",
+        "content": "修复文档在 Unity6 排版错乱问题",
         "author": "liangxie",
-        "date": "2025 年 01 月 10 日 16:44",
+        "date": "2025 年 01 月 17 日 12:01",
         "PackageId": ""
     }
 }

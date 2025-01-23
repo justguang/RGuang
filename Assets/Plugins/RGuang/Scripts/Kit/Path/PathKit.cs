@@ -1,7 +1,6 @@
-using UnityEngine;
 using System;
+using UnityEngine;
 #if UNITY_EDITOR
-using UnityEditor;
 #endif
 
 namespace RGuang.Kit
@@ -38,13 +37,13 @@ namespace RGuang.Kit
                 {
 
 #if UNITY_IPHONE && !UNITY_EDITOR
-					_streamingAssetPath = Application.streamingAssetsPath + "/";
+					m_streamingAssetPath = Application.streamingAssetsPath + "/";
 #elif UNITY_ANDROID && !UNITY_EDITOR
-					_streamingAssetPath = Application.streamingAssetsPath + "/";
+					m_streamingAssetPath = Application.streamingAssetsPath + "/";
 #elif (UNITY_STANDALONE_WIN) && !UNITY_EDITOR
                     m_streamingAssetPath = Application.streamingAssetsPath + "/";
 #elif UNITY_STANDALONE_OSX && !UNITY_EDITOR
-					_streamingAssetPath = Application.streamingAssetsPath + "/";
+					m_streamingAssetPath = Application.streamingAssetsPath + "/";
 #else
                     m_streamingAssetPath = Application.streamingAssetsPath + "/";
 #endif

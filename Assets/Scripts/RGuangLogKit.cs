@@ -4,15 +4,8 @@
 ///****************************************************************************
 using System;
 using UnityEngine;
-using RGuang.Kit;
 using RGuang.LogKit;
 using RGuang.Attribute;
-using Log = RGuang.LogKit.Log;
-using ColorLog = RGuang.LogKit.ColorLog;
-using System.Collections.Generic;
-using CardGame.IUtility;
-using System.IO;
-
 
 
 #if UNITY_EDITOR
@@ -63,7 +56,7 @@ namespace CardGame
 
 
         //日志类型
-        readonly LoggerType m_loggerType = LoggerType.Unity;
+        private readonly LoggerType m_loggerType = LoggerType.Unity;
 
 
         private void Awake()
@@ -116,7 +109,6 @@ namespace CardGame
 
 
         }
-
 
 
 

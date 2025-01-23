@@ -1,11 +1,10 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
-
 namespace RGuang.Kit
 {
+
     /// <summary>
-    /// 贝塞er
+    /// beziercurve
     /// 
     /// </summary>
     public static class BezierKit

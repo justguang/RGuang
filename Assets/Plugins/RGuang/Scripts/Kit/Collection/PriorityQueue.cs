@@ -5,9 +5,9 @@
 ///********************************************/
 using System;
 using System.Collections.Generic;
-
 namespace RGuang.Kit
 {
+
     public sealed class PriorityQueue<T> where T : IComparable<T>
     {
         public List<T> lst = null;
@@ -161,7 +161,7 @@ namespace RGuang.Kit
 
 
         //基于ChildIndex节点向树顶堆化
-        void HeapfiyUp(int childIndex)
+        private void HeapfiyUp(int childIndex)
         {
             int parentIndex = (childIndex - 1) / 2;
             while (childIndex > 0 && lst[childIndex].CompareTo(lst[parentIndex]) < 0)
@@ -173,7 +173,7 @@ namespace RGuang.Kit
         }
 
         //基于topIndex节点，向endIndex节点堆化
-        void HeapfiyDown(int topIndex, int endIndex)
+        private void HeapfiyDown(int topIndex, int endIndex)
         {
             while (true)
             {
@@ -194,7 +194,7 @@ namespace RGuang.Kit
             }
         }
 
-        void Swap(int a, int b)
+        private void Swap(int a, int b)
         {
             T tmp = lst[a];
             lst[a] = lst[b];

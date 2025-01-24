@@ -1,10 +1,12 @@
 #if UNITY_EDITOR
-using System;
 using UnityEditor;
 using UnityEngine;
 
 namespace RGuang.Attribute.Editor
 {
+    /// <summary>
+    /// 读写可选绘制
+    /// </summary>
     [CustomPropertyDrawer(typeof(OptionalInspector<>))]
     public class OptionalInspectorPropertyDrawer : PropertyDrawer
     {

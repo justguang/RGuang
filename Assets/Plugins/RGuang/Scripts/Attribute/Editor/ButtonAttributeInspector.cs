@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace RGuang.Attribute.Editor
 {
+    /// <summary>
+    /// 按钮绘制
+    /// </summary>
     [CanEditMultipleObjects]
     [CustomEditor(typeof(UnityEngine.Object), true)]
     public class ButtonAttributeInspector : UnityEditor.Editor

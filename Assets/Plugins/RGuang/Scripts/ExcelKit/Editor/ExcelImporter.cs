@@ -1,31 +1,33 @@
 #if UNITY_EDITOR
 
 using System;
-using System.IO;
 using System.Collections.Generic;
-using UnityEditor;
+using System.IO;
 using NPOI.HSSF.UserModel;
-using NPOI.XSSF.UserModel;
 using NPOI.SS.UserModel;
+using NPOI.XSSF.UserModel;
+using UnityEditor;
 
 namespace RGuang.ExcelKit
 {
+    /// <summary>
+    /// excel表转Unity ScriptableObject 数据
+    /// </summary>
     public partial class ExcelImporter : AssetPostprocessor
     {
         #region -- ExcelAssetInfo Cached --
-        class ExcelAssetInfo
+        private class ExcelAssetInfo
         {
             public Type AssetType { get; set; }
             public ExcelAssetAttribute Attribute { get; set; }
         }
 
-
-        static List<ExcelAssetInfo> m_cachedExcelAssetInfos = null; // Clear on compile.
+        private static List<ExcelAssetInfo> m_cachedExcelAssetInfos = null; // Clear on compile.
         #endregion
 
 
 
-        static void OnPostprocessAllAssets(string[] importedAssets, string[] deletedAssets, string[] movedAssets, string[] movedFromAssetPaths)
+        private static void OnPostprocessAllAssets(string[] importedAssets, string[] deletedAssets, string[] movedAssets, string[] movedFromAssetPaths)
         {
             bool imported = false;
             foreach (string path in importedAssets)
@@ -60,7 +62,7 @@ namespace RGuang.ExcelKit
 
 
         // -- 遍历获取所有 ExcelAssetInfo
-        static void FindExcelAssetInfos(out List<ExcelAssetInfo> excelAssetInfoLst)
+        private static void FindExcelAssetInfos(out List<ExcelAssetInfo> excelAssetInfoLst)
         {
             excelAssetInfoLst = new List<ExcelAssetInfo>();
 
@@ -91,7 +93,7 @@ namespace RGuang.ExcelKit
         /// </summary>
         /// <param name="excelPath"></param>
         /// <returns></returns>
-        static IWorkbook LoadBook(string excelPath)
+        private static IWorkbook LoadBook(string excelPath)
         {
             using (FileStream stream = File.Open(excelPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             {

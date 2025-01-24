@@ -4,6 +4,9 @@ using UnityEngine;
 
 namespace RGuang.Attribute.Editor
 {
+    /// <summary>
+    /// 读写限制绘制
+    /// </summary>
     [CustomPropertyDrawer(typeof(ReadWriteInspectorAttribute))]
     public class ReadWriteInspectorAttributeInspector : PropertyDrawer
     {

@@ -214,14 +214,15 @@ namespace RGuang.Kit
             if (obj.activeSelf) obj.SetActive(false);
             obj.transform.SetParent(ParentRoot);
 
+            lock (m_usePool) { m_usePool.Remove(obj); }
+
             if (m_idlePool.Contains(obj))
             {
                 throw new Exception($"对象池[{PoolName}] 重复回收对象{obj}");
             }
 
-            lock (m_usePool) { m_usePool.Remove(obj); }
 
-            if (IdleCount == ConfigCapacity)
+            if ((IdleCount + UseCount) >= ConfigCapacity)
             {
                 OverflowCount++;
                 GameObject.Destroy(obj);

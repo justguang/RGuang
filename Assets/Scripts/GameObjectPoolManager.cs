@@ -15,29 +15,28 @@ namespace CardGame.IUtility
     {
         public string PoolName;
         public GameObject Prefab;
-        [Range(GameObjectPool.MinCapacity, GameObjectPool.MaxCapacity)] public int Capacity = GameObjectPool.DefaultCapacity;
-        [Range(GameObjectPool.MinReleaseIdleInterval, GameObjectPool.MaxReleaseIdleInterval)] public int ReleaseIdleInterval = GameObjectPool.DefaultReleaseIdleInterval;
+        public uint Capacity = GameObjectPool.DefaultCapacity;
     }
 
     [DisallowMultipleComponent]
     public sealed class GameObjectPoolManager : RGuang.Kit.MonoSingleton<GameObjectPoolManager>
     {
         /**  ---  默认池容量  ---  */
-        [SerializeField] private int m_defaultPoolCapacity = GameObjectPool.DefaultCapacity;
+        [SerializeField] private uint m_defaultPoolCapacity = GameObjectPool.DefaultCapacity;
         /**  ---  检测池溢出  ---  */
         [SerializeField] private bool m_checkPoolOverflow;
         /**  ---  自动释放池中闲置对象信息  --- */
         [SerializeField] private float m_releaseInactiveTimer = 0;
         [SerializeField] private bool m_enableReleaseIdle = false;
-        [SerializeField] private int m_releaseIdleInterval = GameObjectPool.DefaultReleaseIdleInterval;
+        [SerializeField] private uint m_releaseIdleInterval = 120;
 
 
-        [SerializeField] OptionalInspector<PoolableInfo[]> PoolableInfo = new OptionalInspector<PoolableInfo[]>();
+        [SerializeField] private OptionalInspector<PoolableInfo[]> PoolableInfo = new OptionalInspector<PoolableInfo[]>();
 
         /**
          *  所有对象池
          */
-        [SerializeField] private List<GameObjectPool> m_pools = new List<GameObjectPool>(GameObjectPool.DefaultCapacity);
+        [SerializeField] private List<GameObjectPool> m_pools = new List<GameObjectPool>();
 
         #region Unity Function
 
@@ -54,7 +53,7 @@ namespace CardGame.IUtility
                 {
                     var data = PoolableInfo.Value[i];
                     if (data.Prefab == null) continue;
-                    CreatePool(data.Prefab, null, data.PoolName, data.Capacity, data.ReleaseIdleInterval);
+                    CreatePool(data.Prefab, null, data.PoolName, data.Capacity);
                 }
             }
         }
@@ -84,12 +83,14 @@ namespace CardGame.IUtility
                 var data = m_pools[i];
                 if (m_checkPoolOverflow)
                 {
-                    Debug.LogWarning($" >>> [{data.PoolName}] 池子数据：\n" +
+                    Debug.LogWarning($" >>> [{data.PoolName}] 池数据：\n" +
+                        $"池子创建时间[{new DateTime(data.CreatedPoolTime)}]\n" +
                         $"池子配置容量[{data.ConfigCapacity}]\n" +
                         $"已创建的对象数量[{data.CreatedCount}]\n" +
-                        $"正在使用的对象数量[{data.UseingCount}]\n" +
+                        $"正在使用的对象数量[{data.UseCount}]\n" +
                         $"闲置的对象数量[{data.IdleCount}]\n" +
-                        $"溢出数量[{data.OverflowCount}]。");
+                        $"溢出数量[{data.OverflowCount}]\n" +
+                        $"自动释放闲置资源次数[{data.ReleaseIdleCount}]。");
                 }
                 data.DisposePool();
             }
@@ -98,7 +99,7 @@ namespace CardGame.IUtility
         }
         #endregion
 
-        GameObjectPool CreatePool(GameObject obj, Transform parentRoot = null, string poolName = null, int capacity = GameObjectPool.DefaultCapacity, int releaseIdleInterval = GameObjectPool.DefaultReleaseIdleInterval)
+        private GameObjectPool CreatePool(GameObject obj, Transform parentRoot = null, string poolName = null, uint capacity = GameObjectPool.DefaultCapacity, uint releaseIdleInterval = 120)
         {
             if (obj == null) return null;
             if (string.IsNullOrWhiteSpace(poolName)) poolName = obj.name;
@@ -129,7 +130,7 @@ namespace CardGame.IUtility
             }
 
             m_pools.Add(pool);
-            pool.InitPool(obj, parentRoot, poolName, capacity, releaseIdleInterval);
+            pool.InitPool(obj, parentRoot, poolName, capacity);
             return pool;
         }
 
@@ -148,79 +149,7 @@ namespace CardGame.IUtility
         #endregion
 
 
-        #region --- Spawn Obj ---
-
-        /// <summary>
-        /// 获取一个对象
-        /// </summary>
-        /// <param name="prefab">对象的预制体</param>
-        /// <param name="active">重置激活状态</param>
-        /// <param name="parent">重置父级</param>
-        public GameObject Spawn(GameObject prefab, bool active = true, Transform parent = null)
-        {
-            var pool = m_pools.Find(p => p.Prefab.Equals(prefab));
-            if (pool == null) pool = CreatePool(prefab, capacity: m_defaultPoolCapacity);
-            return pool?.Spawn(active, parent);
-        }
-        public GameObject Spawn(string poolName, bool active, Transform parent = null)
-        {
-            GameObject obj = null;
-            var pool = m_pools.Find(p => p.PoolName.Equals(poolName));
-            if (pool != null)
-            {
-                obj = pool.Spawn(active, parent);
-            }
-            return obj;
-        }
-
-        /// <summary>
-        /// 获取一个对象
-        /// </summary>
-        /// <param name="prefab">对象的预制体</param>
-        /// <param name="pos">该对象要重复的位置</param>
-        /// <param name="active">重置激活状态</param>
-        /// <param name="parent">该对象要重复的父级</param>
-        public GameObject Spawn(GameObject prefab, Vector3 pos, bool active = true, Transform parent = null)
-        {
-            var pool = m_pools.Find(p => p.Prefab.Equals(prefab));
-            if (pool == null) pool = CreatePool(prefab, capacity: m_defaultPoolCapacity);
-            return pool?.Spawn(pos, active, parent);
-        }
-        public GameObject Spawn(string poolName, Vector3 pos, bool active = true, Transform parent = null)
-        {
-            GameObject obj = null;
-            var pool = m_pools.Find(p => p.PoolName.Equals(poolName));
-            if (pool != null)
-            {
-                obj = pool.Spawn(pos, active, parent);
-            }
-            return obj;
-        }
-
-        /// <summary>
-        /// 获取一个对象
-        /// </summary>
-        /// <param name="prefab">对象的预制体</param>
-        /// <param name="pos">该对象要重复的位置</param>
-        /// <param name="rot">该对象要重复的旋转</param>
-        /// <param name="active">重置激活状态</param>
-        /// <param name="parent">该对象要重复的父级</param>
-        public GameObject Spawn(GameObject prefab, Vector3 pos, Quaternion rot, bool active = true, Transform parent = null)
-        {
-            var pool = m_pools.Find(p => p.Prefab.Equals(prefab));
-            if (pool == null) pool = CreatePool(prefab, capacity: m_defaultPoolCapacity);
-            return pool?.Spawn(pos, rot, active, parent);
-        }
-        public GameObject Spawn(string poolName, Vector3 pos, Quaternion rot, bool active = true, Transform parent = null)
-        {
-            GameObject obj = null;
-            var pool = m_pools.Find(p => p.PoolName.Equals(poolName));
-            if (pool != null)
-            {
-                obj = pool.Spawn(pos, rot, active, parent);
-            }
-            return obj;
-        }
+        #region --- Spawn / UnSpawn ---
 
         /// <summary>
         /// 获取一个对象
@@ -231,13 +160,13 @@ namespace CardGame.IUtility
         /// <param name="localScale">该对象要重复的缩放比例</param>
         /// <param name="active">重置激活状态</param>
         /// <param name="parent">该对象要重复的父级</param>
-        public GameObject Spawn(GameObject prefab, Vector3 pos, Quaternion rot, Vector3 localScale, bool active = true, Transform parent = null)
+        public GameObject Spawn(GameObject prefab, Vector3? pos = null, Quaternion? rot = null, Vector3? localScale = null, bool active = true, Transform parent = null)
         {
             var pool = m_pools.Find(p => p.Prefab.Equals(prefab));
             if (pool == null) pool = CreatePool(prefab, capacity: m_defaultPoolCapacity);
             return pool?.Spawn(pos, rot, localScale, active, parent);
         }
-        public GameObject Spawn(string poolName, Vector3 pos, Quaternion rot, Vector3 localScale, bool active = true, Transform parent = null)
+        public GameObject Spawn(string poolName, Vector3? pos = null, Quaternion? rot = null, Vector3? localScale = null, bool active = true, Transform parent = null)
         {
             GameObject obj = null;
             var pool = m_pools.Find(p => p.PoolName.Equals(poolName));
@@ -248,12 +177,10 @@ namespace CardGame.IUtility
             return obj;
         }
 
-        #endregion
 
-
-        #region --- UnSpawn Obj ---
         public void UnSpawn(GameObject prefab, GameObject obj)
         {
+            if (obj == null) return;
             obj.SetActive(false);
             var pool = m_pools.Find(p => p.Prefab.Equals(prefab));
 
@@ -268,6 +195,7 @@ namespace CardGame.IUtility
         }
         public void UnSpawn(string poolName, GameObject obj)
         {
+            if (obj == null) return;
             obj.SetActive(false);
             var pool = m_pools.Find(p => p.PoolName.Equals(poolName));
             if (pool != null)
@@ -313,12 +241,12 @@ namespace CardGame.IUtility
 
             EditorGUI.BeginDisabledGroup(EditorApplication.isPlayingOrWillChangePlaymode);
             {
-                m_defaultPoolCapacity.intValue = EditorGUILayout.IntSlider(label_defaultPoolCapacity, m_defaultPoolCapacity.intValue, GameObjectPool.MinCapacity, GameObjectPool.MaxCapacity);
+                m_defaultPoolCapacity.intValue = EditorGUILayout.IntSlider(label_defaultPoolCapacity, m_defaultPoolCapacity.intValue, 1, 666);
                 m_checkPoolOverflow.boolValue = EditorGUILayout.Toggle(label_checkPoolOverflow, m_checkPoolOverflow.boolValue);
                 m_enableReleaseIdle.boolValue = EditorGUILayout.Toggle(label_enableReleaseIdle, m_enableReleaseIdle.boolValue);
                 if (m_enableReleaseIdle.boolValue == true)
                 {
-                    m_releaseIdleInterval.intValue = EditorGUILayout.IntSlider(label_releaseIdleInterval, m_releaseIdleInterval.intValue, GameObjectPool.MinReleaseIdleInterval, GameObjectPool.MaxReleaseIdleInterval);
+                    m_releaseIdleInterval.intValue = EditorGUILayout.IntSlider(label_releaseIdleInterval, m_releaseIdleInterval.intValue, 30, 180);
                     EditorGUILayout.LabelField("自动释放池中闲置对象计时(秒)", m_releaseInactiveTimer.floatValue.ToString("f0"));
                 }
 

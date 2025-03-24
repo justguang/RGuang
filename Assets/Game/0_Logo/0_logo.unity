@@ -428,11 +428,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83292de223ce61d47987d2c8417f7b14, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_poolName: 
-  m_prefab: {fileID: 0}
-  m_parentRoot: {fileID: 0}
-  m_capacity: 10
-  m_releaseIdleInterval: 30
+  m_poolName: 1
+  m_prefab: {fileID: 9123305822234854503, guid: dc6e8fe0a43c078479b8389a581f33c1,
+    type: 3}
+  m_parentRoot: {fileID: 1183148582}
+  m_configCapacity: 10
 --- !u!1 &1592831107
 GameObject:
   m_ObjectHideFlags: 0
@@ -482,7 +482,7 @@ MonoBehaviour:
   m_checkPoolOverflow: 1
   m_releaseInactiveTimer: 0
   m_enableReleaseIdle: 1
-  m_releaseIdleInterval: 60
+  m_releaseIdleInterval: 120
   PoolableInfo:
     enabled: 1
     value:
@@ -490,7 +490,6 @@ MonoBehaviour:
       Prefab: {fileID: 9123305822234854503, guid: dc6e8fe0a43c078479b8389a581f33c1,
         type: 3}
       Capacity: 6
-      ReleaseIdleInterval: 180
     E_OnValueChanged:
       m_PersistentCalls:
         m_Calls: []

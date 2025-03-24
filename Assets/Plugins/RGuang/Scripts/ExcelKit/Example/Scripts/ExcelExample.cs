@@ -12,17 +12,15 @@ namespace RGuang.Kit.Example
         [SerializeField] private SO_ExcelExample so_data;
         [SerializeField] private SO_ExcelExample2 so_data2;
 
-        public string hideFlags_;
+        [HideInInspector] public string hideFlags_;
 
         [ContextMenu("Set_____HideFlags")]
-        public  void Set_____HideFlags()
+        public void Set_____HideFlags()
         {
             hideFlags_ = "Editor";
         }
 
-
-
-        void Start()
+        private void Start()
         {
 
             //so_testSO.TestOtherImage();

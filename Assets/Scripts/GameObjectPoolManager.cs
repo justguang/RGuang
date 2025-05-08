@@ -90,7 +90,7 @@ namespace CardGame.IUtility
                         $"正在使用的对象数量[{data.UseCount}]\n" +
                         $"闲置的对象数量[{data.IdleCount}]\n" +
                         $"溢出数量[{data.OverflowCount}]\n" +
-                        $"自动释放闲置资源次数[{data.ReleaseIdleCount}]。");
+                        $"自动释放闲置的资源数[{data.ReleaseIdleCount}]。");
                 }
                 data.DisposePool();
             }

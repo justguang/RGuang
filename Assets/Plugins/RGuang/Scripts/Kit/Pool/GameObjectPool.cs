@@ -82,9 +82,17 @@ namespace RGuang.Kit
             else PoolName = poolName;
 
             ConfigCapacity = poolCapacity;
-            CreatedPoolTime = DateTime.UtcNow.ToLocalTime().Ticks;
             m_idlePool = new Queue<GameObject>((int)ConfigCapacity);
             m_usePool = new List<GameObject>((int)ConfigCapacity);
+
+            ReleaseIdleCount = 0;
+            CreatedCount = 0;
+            OverflowCount = 0;
+            CreatedPoolTime = DateTime.UtcNow.ToLocalTime().Ticks;
+            LastCreatedObjTime = CreatedPoolTime;
+            LastSpawnObjTime = CreatedPoolTime;
+            LastUnSpawnObjTime = CreatedPoolTime;
+
             Initialized = true;
             return this;
         }
@@ -106,9 +114,10 @@ namespace RGuang.Kit
             for (int i = 0; i < lst.Count; i++)
             {
                 var obj = lst[i];
-                if (obj != null) GameObject.Destroy(obj);
+                if (!obj) continue;
+                GameObject.Destroy(obj);
+                ReleaseIdleCount++;
             }
-            ReleaseIdleCount++;
 
         }
 
@@ -135,9 +144,6 @@ namespace RGuang.Kit
                     if (obj != null) GameObject.Destroy(obj);
                 }
 
-                CreatedCount = 0;
-                ReleaseIdleCount = 0;
-                OverflowCount = 0;
             }
             else
             {
@@ -290,7 +296,7 @@ namespace RGuang.Kit
                 EditorGUILayout.LabelField($"闲置数量: {t.IdleCount}", style_IdleCount);
                 EditorGUILayout.LabelField($"正在使用数量: {t.UseCount}", style_usingCount);
                 EditorGUILayout.LabelField($"溢出数量: {t.OverflowCount}", style_overflowCount);
-                EditorGUILayout.LabelField($"自动释放闲置资源次数: {t.ReleaseIdleCount}");
+                EditorGUILayout.LabelField($"自动释放闲置的资源数: {t.ReleaseIdleCount}");
 
                 EditorGUILayout.Space(5);
                 EditorGUILayout.LabelField($"上一次创建对象时间: {new DateTime(t.LastCreatedObjTime)}");

@@ -210,22 +210,27 @@ namespace RGuang.LogKit
                     if (LoggerType == LoggerType.Unity)
                     {
                         Type type = Type.GetType("UnityEngine.Application, UnityEngine");
-                        _savePath = type.GetProperty("streamingAssetsPath").GetValue(null).ToString();
-
-#if UNITY_EDITOR
-                        int subIndex = _savePath.LastIndexOf("/", _savePath.Length - 17);
-                        _savePath = _savePath.Substring(0, subIndex) + "/Logs";
-#endif
-
-                        _savePath = _savePath + "/RGuangLog/";
+                        string basePath = type.GetProperty("dataPath").GetValue(null).ToString();
+                        _savePath = Directory.GetParent(basePath).ToString() + "/RGuangLog/";
                     }
-                    else
+                    else if (LoggerType == LoggerType.Console)
                     {
                         _savePath = string.Format("{0}RGuangLog\\", AppDomain.CurrentDomain.BaseDirectory);
                     }
                 }
 
                 return _savePath;
+            }
+
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value)) return;
+                _savePath = value;
+
+                if (!_savePath.EndsWith('/') && !_savePath.EndsWith("\\"))
+                {
+                    _savePath = _savePath + "/";
+                }
             }
 
         }

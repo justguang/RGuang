@@ -26,7 +26,7 @@ namespace CardGame
      * UnityEngine.UI.ToggleGroup                                       10
      * 
      */
-    [DefaultExecutionOrder(-10)]//脚本执行顺序，从小到大
+    [DefaultExecutionOrder(-10)]//脚本执行顺序
     [DisallowMultipleComponent]
     public sealed class RGuangLogKit : MonoBehaviour
     {
@@ -74,6 +74,7 @@ namespace CardGame
                 EnableTrace = m_enableTrace,
 
                 EnableSave = m_enableSave,
+                SavePath = m_saveFileDirPath,
             };
 
             RGuang.LogKit.Log.InitSetting(cfg);
@@ -83,23 +84,23 @@ namespace CardGame
             RGuang.LogKit.Log.TestPrint_Miku();
             RGuang.LogKit.Log.TestPrint_Doge2();
 
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.White, " -- 测试白色 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Gray, "-- 测试灰色 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Black, "-- 测试黑色 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Red, "-- 测试红色 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Green, "-- 测试绿色 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Blue, "-- 测试蓝色 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Yellow, "-- 测试黄色 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Cyan, "-- 测试青色 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Magenta, "-- 测试洋红色 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.White, " -- 白 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Gray, "-- 灰 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Black, "-- 黑 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Red, "-- 红 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Green, "-- 绿 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Blue, "-- 蓝 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Yellow, "-- 黄 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Cyan, "-- 青 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Magenta, "-- 紫 --");
             RGuang.LogKit.Log.Info("---------------- 分割线 ----------------------------");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkGray, "-- 测试深灰 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkRed, "-- 测试深红 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkGreen, "-- 测试深绿 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkBlue, "-- 测试深蓝 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkYellow, "-- 测试暗黄 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkCyan, "-- 测试暗青 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkMagenta, "-- 测试暗紫 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkGray, "-- 暗灰 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkRed, "-- 暗红 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkGreen, "-- 暗绿 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkBlue, "-- 暗蓝 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkYellow, "-- 暗黄 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkCyan, "-- 暗青 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkMagenta, "-- 暗紫 --");
             RGuang.LogKit.Log.Info($" ↑↑↑ RGuang.Info 日志初始化End↑↑↑  时间=>{DateTime.Now.ToString("yyyy-MM-dd.HH")}");
 
 
@@ -158,7 +159,7 @@ namespace CardGame
             style_saveFileDirPath.normal.textColor = new Color(0.0f, 0.60f, 0.60f);
             style_saveFileDirPath.fontSize = 13;
 
-            txt_saveFileDirPath = UnityEngine.Application.streamingAssetsPath + "/RGuangLog";
+            txt_saveFileDirPath = m_saveFileDirPath.stringValue;
         }
 
     }

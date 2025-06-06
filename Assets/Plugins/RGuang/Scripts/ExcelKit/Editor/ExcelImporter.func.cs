@@ -15,7 +15,7 @@ namespace RGuang.ExcelKit
 {
     public partial class ExcelImporter
     {
-        static void ImportExcel(IWorkbook book, ExcelAssetInfo info, string excelPath)
+        private static void ImportExcel(IWorkbook book, ExcelAssetInfo info, string excelPath)
         {
             string assetName = info.AssetType.Name + ".asset";
             if (string.IsNullOrEmpty(info.Attribute.SaveDataPath) || info.Attribute.SaveDataPath.StartsWith("Assets/") == false)
@@ -74,7 +74,7 @@ namespace RGuang.ExcelKit
 
 
         // --- Create ScriptableObject
-        static UnityEngine.Object LoadOrCreateAsset(string assetPath, Type assetType)
+        private static UnityEngine.Object LoadOrCreateAsset(string assetPath, Type assetType)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(assetPath));
 
@@ -95,7 +95,7 @@ namespace RGuang.ExcelKit
 
 
         //
-        static object GetEntityListFromSheet(ISheet sheet, Type entityType, ExcelAssetInfo excelAssetInfo)
+        private static object GetEntityListFromSheet(ISheet sheet, Type entityType, ExcelAssetInfo excelAssetInfo)
         {
             List<(int, string)> excelColumnNames = GetFieldNamesFromSheet(sheet, excelAssetInfo.Attribute.FieldStartRow, excelAssetInfo.Attribute.FieldStartColumn);
 
@@ -131,7 +131,7 @@ namespace RGuang.ExcelKit
 
 
         // -- 读取Excel中的字段名
-        static List<ValueTuple<int, string>> GetFieldNamesFromSheet(ISheet sheet, int fieldStartRow, int fieldStartColumn)
+        private static List<ValueTuple<int, string>> GetFieldNamesFromSheet(ISheet sheet, int fieldStartRow, int fieldStartColumn)
         {
             IRow headerRow = sheet.GetRow(fieldStartRow);
 
@@ -152,7 +152,7 @@ namespace RGuang.ExcelKit
 
 
         // -- 创建对象数据
-        static object CreateEntityFromRow(IRow row, List<ValueTuple<int, string>> fieldNames, Type entityType, string sheetName)
+        private static object CreateEntityFromRow(IRow row, List<ValueTuple<int, string>> fieldNames, Type entityType, string sheetName)
         {
             var entity = Activator.CreateInstance(entityType);
 
@@ -188,7 +188,7 @@ namespace RGuang.ExcelKit
 
 
         // -- 数据类型
-        static object CellToFieldObject(ICell cell, FieldInfo fieldInfo, bool isFormulaEvalute = false)
+        private static object CellToFieldObject(ICell cell, FieldInfo fieldInfo, bool isFormulaEvalute = false)
         {
             var type = isFormulaEvalute ? cell.CachedFormulaResultType : cell.CellType;
 
@@ -213,8 +213,7 @@ namespace RGuang.ExcelKit
             }
         }
 
-
-        static void AddReference_Assets(UnityEngine.Object obj)
+        private static void AddReference_Assets(UnityEngine.Object obj)
         {
 
             FieldInfo SOFieldInfo = obj.GetType().GetFields()[0];
@@ -225,7 +224,7 @@ namespace RGuang.ExcelKit
             FieldInfo fiedName = null;
             FieldInfo assetRefernce = null;
 
-            FieldInfo[] fieldInfos = entityType.GetFields();
+            FieldInfo[] fieldInfos = entityType.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             for (int i = 0; i < fieldInfos.Length; i++)
             {
                 var attr_dir = (AssetDirAttribute)Attribute.GetCustomAttribute(fieldInfos[i], typeof(AssetDirAttribute), false);

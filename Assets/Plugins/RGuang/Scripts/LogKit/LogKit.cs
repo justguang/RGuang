@@ -7,6 +7,7 @@
 /// <summary>
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Runtime.ExceptionServices;
 using System.Text;
@@ -247,19 +248,49 @@ namespace RGuang.LogKit
             {
                 if (string.IsNullOrWhiteSpace(_saveName))
                 {
-                    _saveName = "RGuangLog.log";
+                    _saveName = "Log.log";
                 }
                 return _saveName;
             }
         }
         private string _saveName = string.Empty;
 
+        /// <summary>
+        /// 系统默认语言代码 （如“zh-CN”）
+        /// </summary>
+        public string LanguageCode
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(_languageCode))
+                {
+                    _languageCode = CultureInfo.InstalledUICulture.Name;
+                }
+                return _languageCode;
+            }
+        }
+        private string _languageCode = string.Empty;
 
+        /// <summary>
+        /// 系统语言本地化名称（如“中文(简体)”）
+        /// </summary>
+        public string NativeLanguage
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(_nativeLanguage))
+                {
+                    _nativeLanguage = CultureInfo.InstalledUICulture.NativeName;
+                }
+                return _nativeLanguage;
+            }
+        }
+        private string _nativeLanguage = string.Empty;
 
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append($"日志类型 [{LoggerType}]");
+            sb.Append($"LanguageCode[{LanguageCode}], NativeLanguage[{NativeLanguage}]. 日志类型 [{LoggerType}]");
             sb.Append($"\n日志启用等级：");
             if ((LogLevel & LoggerLevel.Info) != 0)
                 sb.Append("Info、");
@@ -279,7 +310,7 @@ namespace RGuang.LogKit
             sb.Append($"\n日志前缀与具体内容分割符号 [{LogSeparate}]");
             sb.Append($"\n日志是否保存到日志文件 [{EnableSave}]");
             sb.Append($"\n日志文件保存路径 [{SavePath}]");
-            sb.Append($"\n日志保存的文件名 [{DateTime.Now.ToString("yyyy-MM-dd.HH@") + SaveName}]");
+            sb.Append($"\n日志保存的文件名 [{LanguageCode + DateTime.UtcNow.ToLocalTime().ToString("yyyy-MM-dd.HH@") + SaveName}]");
 
             return sb.ToString();
         }
@@ -326,7 +357,7 @@ namespace RGuang.LogKit
                         case LogType.Assert:
                             msg = string.Format("【断言】{0}{1}{2}{3}{4}\n\t堆栈:\n\t\t{5}",
                             LogKit.Log.Cfg.LogPrefix,
-                            LogKit.Log.Cfg.EnableTime ? DateTime.Now.ToString("HH:mm:ss.ffff") + " " : null,
+                            LogKit.Log.Cfg.EnableTime ? DateTime.UtcNow.ToLocalTime().ToString("HH:mm:ss.ffff") + " " : null,
                             LogKit.Log.Cfg.EnableThreadID ? LogKit.Log.GetThreadID() + " " : null,
                             LogKit.Log.Cfg.LogSeparate + " ",
                             msg,
@@ -336,7 +367,7 @@ namespace RGuang.LogKit
                         case LogType.Exception:
                             msg = string.Format("【异常】{0}{1}{2}{3}{4}\n\t堆栈:\n\t\t{5}",
                             LogKit.Log.Cfg.LogPrefix,
-                            LogKit.Log.Cfg.EnableTime ? DateTime.Now.ToString("HH:mm:ss.ffff") + " " : null,
+                            LogKit.Log.Cfg.EnableTime ? DateTime.UtcNow.ToLocalTime().ToString("HH:mm:ss.ffff") + " " : null,
                             LogKit.Log.Cfg.EnableThreadID ? LogKit.Log.GetThreadID() + " " : null,
                             LogKit.Log.Cfg.LogSeparate + " ",
                             msg,
@@ -1089,7 +1120,7 @@ namespace RGuang.LogKit
             if (Cfg.EnableTime)
             {
                 //时间格式   时：分：秒.毫秒
-                sb.AppendFormat("{0} ", DateTime.Now.ToString("HH:mm:ss.ffff"));
+                sb.AppendFormat("{0} ", DateTime.UtcNow.ToLocalTime().ToString("HH:mm:ss.ffff"));
             }
             if (Cfg.EnableThreadID)
             {
@@ -1136,8 +1167,8 @@ namespace RGuang.LogKit
         /// <param name="msg">要写的内容</param>
         private static void WriteToFile(string msg)
         {
-            string prefix = DateTime.Now.ToString("yyyy-MM-dd.HH@");
-            string fileName = prefix + Cfg.SaveName;
+            string prefix = DateTime.UtcNow.ToLocalTime().ToString("yyyy-MM-dd.HH@");
+            string fileName = Cfg.LanguageCode + prefix + Cfg.SaveName;
             string path = Cfg.SavePath + fileName;
 
             WriteFileByFileWriter(path, msg + "\n", Encoding.UTF8, true);

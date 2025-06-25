@@ -622,7 +622,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98c8a4749d0c3e048ba7e6c513783278, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_logLevel: 22
+  m_logLevel: -1
   m_logPrefix: '#'
   m_enableTime: 1
   m_enableThreadID: 1

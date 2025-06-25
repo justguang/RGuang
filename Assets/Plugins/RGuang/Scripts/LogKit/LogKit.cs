@@ -116,23 +116,23 @@ namespace RGuang.LogKit
         /// <summary>
         /// 无
         /// </summary>
-        None = 0x1,
+        None = 0,
         /// <summary>
         /// 普通信息
         /// </summary>
-        Info = 0x2,
+        Info = 0x1,
+        /// <summary>
+        /// 调试嘻嘻
+        /// </summary>
+        Debug = 0x2,
         /// <summary>
         /// 警告信息
         /// </summary>
         Warn = 0x4,
         /// <summary>
-        /// 堆栈信息
-        /// </summary>
-        Trace = 0x8,
-        /// <summary>
         /// 错误信息
         /// </summary>
-        Error = 0x10
+        Error = 0x8
     }
     #endregion
 
@@ -146,6 +146,12 @@ namespace RGuang.LogKit
         /// <param name="msg"></param>
         /// <param name="logColor"></param>
         void Info(string msg, ColorLog logColor = ColorLog.Black);
+        /// <summary>
+        /// 调试信息
+        /// </summary>
+        /// <param name="msg"></param>
+        /// <param name="logColor"></param>
+        void Debug(string msg, ColorLog logColor = ColorLog.Black);
         /// <summary>
         /// 警告日志信息
         /// </summary>
@@ -170,7 +176,7 @@ namespace RGuang.LogKit
         /// <summary>
         /// 日志启用等级
         /// </summary>
-        public LoggerLevel LogLevel = LoggerLevel.Info | LoggerLevel.Warn | LoggerLevel.Error;
+        public LoggerLevel LogLevel = LoggerLevel.Info | LoggerLevel.Debug | LoggerLevel.Warn | LoggerLevel.Error;
         /// <summary>
         /// 日志类型【默认LoggerType.Console】
         /// </summary>
@@ -294,14 +300,12 @@ namespace RGuang.LogKit
             sb.Append($"\n日志启用等级：");
             if ((LogLevel & LoggerLevel.Info) != 0)
                 sb.Append("Info、");
+            if ((LogLevel & LoggerLevel.Debug) != 0)
+                sb.Append("Debug、");
             if ((LogLevel & LoggerLevel.Warn) != 0)
                 sb.Append("Warn、");
             if ((LogLevel & LoggerLevel.Error) != 0)
                 sb.Append("Error、");
-            if ((LogLevel & LoggerLevel.Trace) != 0)
-                sb.Append("Trace、");
-            if ((LogLevel & LoggerLevel.None) != 0)
-                sb.Append("Black");
 
             sb.Append($"\n日志显示时间 [{EnableTime}]");
             sb.Append($"\n日志显示显示线程ID [{EnableThreadID}]");
@@ -349,13 +353,9 @@ namespace RGuang.LogKit
                 {
                     switch (logType)
                     {
-                        case LogType.Log: msg = string.Format("[信息]{0}", msg); break;
-                        case LogType.Warning: msg = string.Format("[警告]{0}", msg); break;
-                        case LogType.Error: msg = string.Format("[错误]{0}", msg); break;
-
                         //【断言】+前缀符号+时间+线程ID+分割符号+信息内容
                         case LogType.Assert:
-                            msg = string.Format("【断言】{0}{1}{2}{3}{4}\n\t堆栈:\n\t\t{5}",
+                            msg = string.Format("[断言]{0}{1}{2}{3}{4}\n\t堆栈:\n\t\t{5}",
                             LogKit.Log.Cfg.LogPrefix,
                             LogKit.Log.Cfg.EnableTime ? DateTime.UtcNow.ToLocalTime().ToString("HH:mm:ss.ffff") + " " : null,
                             LogKit.Log.Cfg.EnableThreadID ? LogKit.Log.GetThreadID() + " " : null,
@@ -365,7 +365,7 @@ namespace RGuang.LogKit
 
                             break;
                         case LogType.Exception:
-                            msg = string.Format("【异常】{0}{1}{2}{3}{4}\n\t堆栈:\n\t\t{5}",
+                            msg = string.Format("[异常]{0}{1}{2}{3}{4}\n\t堆栈:\n\t\t{5}",
                             LogKit.Log.Cfg.LogPrefix,
                             LogKit.Log.Cfg.EnableTime ? DateTime.UtcNow.ToLocalTime().ToString("HH:mm:ss.ffff") + " " : null,
                             LogKit.Log.Cfg.EnableThreadID ? LogKit.Log.GetThreadID() + " " : null,
@@ -385,6 +385,17 @@ namespace RGuang.LogKit
 
             public void Info(string msg, ColorLog logColor)
             {
+                msg = string.Format("[信息]{0}", msg);
+                if (logColor != LogKit.ColorLog.Black)
+                {
+                    msg = UnityInfoColor(msg, logColor);
+                }
+                type.GetMethod("Log", new Type[] { typeof(object) }).Invoke(null, new object[] { msg });
+            }
+
+            public void Debug(string msg, ColorLog logColor)
+            {
+                msg = string.Format("[调试]{0}", msg);
                 if (logColor != LogKit.ColorLog.Black)
                 {
                     msg = UnityInfoColor(msg, logColor);
@@ -394,13 +405,15 @@ namespace RGuang.LogKit
 
             public void Warn(string msg)
             {
-                msg = UnityInfoColor(msg, LogKit.ColorLog.Yellow);
+                //msg = UnityInfoColor(string.Format("[警告]{0}", msg), LogKit.ColorLog.Yellow);
+                msg = string.Format("[警告]{0}", msg);
                 type.GetMethod("LogWarning", new Type[] { typeof(object) }).Invoke(null, new object[] { msg });
             }
 
             public void Error(string msg)
             {
-                msg = UnityInfoColor(msg, LogKit.ColorLog.Red);
+                //msg = UnityInfoColor(string.Format("[错误]{0}", msg), LogKit.ColorLog.Red);
+                msg = string.Format("[错误]{0}", msg);
                 type.GetMethod("LogError", new Type[] { typeof(object) }).Invoke(null, new object[] { msg });
             }
 
@@ -414,7 +427,7 @@ namespace RGuang.LogKit
             {
                 switch (color)
                 {
-                    //十六进制代码 #RR GG BB
+                    //十六进制代码 #R G B
                     //Color : #00 00 00
                     case LogKit.ColorLog.White: msg = string.Format("<color=#FFFFFF>{0}</color>", msg); break;
                     case LogKit.ColorLog.Gray: msg = string.Format("<color=#C0C0C0>{0}</color>", msg); break;
@@ -461,7 +474,7 @@ namespace RGuang.LogKit
                 if (LogKit.Log.Cfg.LoggerType.Equals(LoggerType.Console) && LogKit.Log.Cfg.EnableSave)
                 {
                     StringBuilder sb = new StringBuilder(DecorateLog(e.Exception.Message, false));
-                    sb.Insert(0, "【异常】 ");
+                    sb.Insert(0, "[异常] ");
                     sb.AppendFormat("\n\t堆栈:\n\t\t{0}", e.Exception.StackTrace);
                     Console.WriteLine(sb.ToString());
                     LogKit.Log.WriteToFile(sb.ToString());
@@ -470,15 +483,19 @@ namespace RGuang.LogKit
 
             public void Info(string msg, ColorLog logColor)
             {
-                WriteConsoleInfo(msg, logColor);
+                WriteConsoleInfo(string.Format("[信息]{0}", msg), logColor);
+            }
+            public void Debug(string msg, ColorLog logColor)
+            {
+                WriteConsoleInfo(string.Format("[调试]{0}", msg), logColor);
             }
             public void Warn(string msg)
             {
-                WriteConsoleInfo(msg, LogKit.ColorLog.Yellow);
+                WriteConsoleInfo(string.Format("[警告]{0}", msg), LogKit.ColorLog.Yellow);
             }
             public void Error(string msg)
             {
-                WriteConsoleInfo(msg, LogKit.ColorLog.Red);
+                WriteConsoleInfo(string.Format("[错误]{0}", msg), LogKit.ColorLog.Red);
             }
             public void Dispose()
             {
@@ -942,7 +959,7 @@ namespace RGuang.LogKit
 
 
         #region public static【 Log、Warn、Error、StackTrace】
-
+        #region Info
         /// <summary>
         /// 打印普通日志
         /// </summary>
@@ -956,7 +973,7 @@ namespace RGuang.LogKit
             Logger.Info(msg);
             if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
             {
-                WriteToFile(string.Format("[信息] {0}", msg));
+                WriteToFile(msg);
             }
         }
         /// <summary>
@@ -971,12 +988,12 @@ namespace RGuang.LogKit
             Logger.Info(msg);
             if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
             {
-                WriteToFile(string.Format("[信息] {0}", msg));
+                WriteToFile(msg);
             }
         }
 
         /// <summary>
-        /// 打印带颜色的日志
+        /// 打印带颜色的普通日志
         /// </summary>
         /// <param name="color">设置内容颜色</param>
         /// <param name="msg">要打印的内容</param>
@@ -989,11 +1006,11 @@ namespace RGuang.LogKit
             Logger.Info(msg, color);
             if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
             {
-                WriteToFile(string.Format("[信息] {0}", msg));
+                WriteToFile(msg);
             }
         }
         /// <summary>
-        /// 打印带颜色的日志
+        /// 打印带颜色的普通日志
         /// </summary>
         /// <param name="color">设置内容颜色</param>
         /// <param name="obj">要打印的内容</param>
@@ -1005,10 +1022,82 @@ namespace RGuang.LogKit
             Logger.Info(msg, color);
             if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
             {
-                WriteToFile(string.Format("[信息] {0}", msg));
+                WriteToFile(msg);
+            }
+        }
+        #endregion
+
+        #region Debug
+        /// <summary>
+        /// 打印调试日志
+        /// </summary>
+        /// <param name="msg">要打印的内容</param>
+        /// <param name="args">格式化的参数</param>
+        public static void Debug(string msg, params object[] args)
+        {
+            if ((Cfg.LogLevel & LoggerLevel.Debug) == 0) return;
+
+            msg = DecorateLog(string.Format(msg, args), Cfg.EnableTrace);
+            Logger.Debug(msg);
+            if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
+            {
+                WriteToFile(msg);
             }
         }
 
+        /// <summary>
+        /// 打印调试日志
+        /// </summary>
+        /// <param name="obj">要打印的内容</param>
+        public static void Debug(object obj)
+        {
+            if ((Cfg.LogLevel & LoggerLevel.Debug) == 0) return;
+
+            string msg = DecorateLog(obj.ToString(), Cfg.EnableTrace);
+            Logger.Debug(msg);
+            if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
+            {
+                WriteToFile(msg);
+            }
+        }
+
+        /// <summary>
+        /// 打印带颜色的调试日志
+        /// </summary>
+        /// <param name="color">设置内容颜色</param>
+        /// <param name="msg">要打印的内容</param>
+        /// <param name="args">格式化的参数</param>
+        public static void ColorDebug(ColorLog color, string msg, params object[] args)
+        {
+            if ((Cfg.LogLevel & LoggerLevel.Debug) == 0) return;
+
+            msg = DecorateLog(string.Format(msg, args), Cfg.EnableTrace);
+            Logger.Debug(msg, color);
+            if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
+            {
+                WriteToFile(msg);
+            }
+        }
+
+        /// <summary>
+        /// 打印带颜色的调试日志
+        /// </summary>
+        /// <param name="color">设置内容颜色</param>
+        /// <param name="obj">要打印的内容</param>
+        public static void ColorDebug(ColorLog color, object obj)
+        {
+            if ((Cfg.LogLevel & LoggerLevel.Debug) == 0) return;
+
+            string msg = DecorateLog(obj.ToString(), Cfg.EnableTrace);
+            Logger.Debug(msg, color);
+            if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
+            {
+                WriteToFile(msg);
+            }
+        }
+        #endregion
+
+        #region Warn
         /// <summary>
         /// 打印警告日志
         /// </summary>
@@ -1022,7 +1111,7 @@ namespace RGuang.LogKit
             Logger.Warn(msg);
             if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
             {
-                WriteToFile(string.Format("[警告] {0}", msg));
+                WriteToFile(msg);
             }
         }
         /// <summary>
@@ -1037,10 +1126,12 @@ namespace RGuang.LogKit
             Logger.Warn(msg);
             if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
             {
-                WriteToFile(string.Format("[警告] {0}", msg));
+                WriteToFile(msg);
             }
         }
+        #endregion
 
+        #region Error
         /// <summary>
         /// 打印错误日志
         /// </summary>
@@ -1054,7 +1145,7 @@ namespace RGuang.LogKit
             Logger.Error(msg);
             if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
             {
-                WriteToFile(string.Format("[错误] {0}", msg));
+                WriteToFile(msg);
             }
         }
         /// <summary>
@@ -1069,41 +1160,10 @@ namespace RGuang.LogKit
             Logger.Error(msg);
             if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
             {
-                WriteToFile(string.Format("[错误] {0}", msg));
+                WriteToFile(msg);
             }
         }
-
-        /// <summary>
-        /// 打印堆栈
-        /// </summary>
-        /// <param name="msg">要打印的内容</param>
-        /// <param name="args">格式化的参数</param>
-        public static void Trace(string msg, params object[] args)
-        {
-            if ((Cfg.LogLevel & LoggerLevel.Trace) == 0) return;
-
-            msg = DecorateLog(string.Format(msg, args), true);
-            LogExtensionMethods.Info(Logger, msg, LogKit.ColorLog.Magenta);
-            if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
-            {
-                WriteToFile(string.Format("[堆栈] {0}", msg));
-            }
-        }
-        /// <summary>
-        /// 打印堆栈
-        /// </summary>
-        /// <param name="obj">要打印的内容</param>
-        public static void Trace(object obj)
-        {
-            if ((Cfg.LogLevel & LoggerLevel.Trace) == 0) return;
-
-            string msg = DecorateLog(obj.ToString(), true);
-            LogExtensionMethods.Info(Logger, msg, LogKit.ColorLog.Magenta);
-            if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
-            {
-                WriteToFile(string.Format("[堆栈] {0}", msg));
-            }
-        }
+        #endregion
         #endregion
 
 

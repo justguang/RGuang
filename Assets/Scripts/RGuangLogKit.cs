@@ -78,6 +78,7 @@ namespace CardGame
             };
 
             RGuang.LogKit.Log.InitSetting(cfg);
+            //RGuang.LogKit.Log.InitSetting();// 日志文件保存路径： "D:\\Program Files\\Unity Editor\\2021.3.44f1c1\\Editor\\RGuangLog\\"
 
             RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Gray, $" ↓↓↓RGuang.Info 日志初始化Start↓↓↓ 时间=>{DateTime.Now.ToString("yyyy-MM-dd.HH")}");
             RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Cyan, cfg.ToString());

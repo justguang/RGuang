@@ -222,7 +222,13 @@ namespace RGuang.LogKit
                     }
                     else if (LoggerType == LoggerType.Console)
                     {
-                        _savePath = string.Format("{0}RGuangLog\\", AppDomain.CurrentDomain.BaseDirectory);
+                        //_savePath = string.Format("{0}RGuangLog\\", AppDomain.CurrentDomain.BaseDirectory);
+                        string dir = AppDomain.CurrentDomain.BaseDirectory;
+                        if (!dir.EndsWith('/') && !dir.EndsWith("\\"))
+                        {
+                            dir = dir + "/";
+                        }
+                        _savePath = dir + "RGuangLog\\";
                     }
                 }
 

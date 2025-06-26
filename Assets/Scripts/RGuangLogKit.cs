@@ -167,10 +167,18 @@ namespace CardGame
             m_saveFileDirPath = serializedObject.FindProperty("m_saveFileDirPath");
 
             /** -- GUIStyle -- */
-            style_saveFileDirPath.normal.textColor = new Color(0.0f, 0.60f, 0.60f);
+            //style_createdCount.normal.textColor = new Color(0.80f, 0.30f, 0.30f);//Red
+            //style_createdCount.normal.textColor = new Color(0.30f, 0.80f, 0.30f);//Green
+            //style_createdCount.normal.textColor = new Color(0.30f, 0.30f, 0.80f);//Blue
+            //style_createdCount.normal.textColor = new Color(0.60f, 0.60f, 0.0f);//DarkYellow
+            //style_createdCount.normal.textColor = new Color(0.0f, 0.60f, 0.60f);//DarkCyan
+            style_saveFileDirPath.normal.textColor = new Color(0.0f, 0.50f, 0.70f);
             style_saveFileDirPath.fontSize = 13;
 
-            txt_saveFileDirPath = m_saveFileDirPath.stringValue;
+            if (EditorApplication.isPlayingOrWillChangePlaymode == true)
+            {
+                txt_saveFileDirPath = RGuang.LogKit.Log.Cfg.SavePath;
+            }
         }
 
     }

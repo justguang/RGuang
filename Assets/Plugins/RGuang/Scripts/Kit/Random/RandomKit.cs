@@ -153,7 +153,7 @@ namespace RGuang.Kit
         /// <param name="NameCount">除姓氏外的名字字数【默认1个】</param>
         /// <param name="isLady">true随机女士名，false随机男士名，默认false</param>
         /// <returns></returns>
-        public static string GetRandomNameWithSurname(int NameCount = 2, bool isLady = false)
+        public static string GetRandomNameWithSurname(int NameCount = 1, bool isLady = false)
         {
             //姓
             StringBuilder sb = new StringBuilder(GetRandomSurname(GetRandomByCrypto()));

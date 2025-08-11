@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 
 namespace RGuang.Kit
 {
@@ -101,19 +102,12 @@ namespace RGuang.Kit
         /// </summary>
         public static List<string> CompoundSurnames = new List<string>()
         {
-            //mò qí  
             "万俟",  "司马",  "上官",  "欧阳",  "夏侯",  "诸葛",  "闻人",  "东方",
-            //                                  tán tái
             "赫连",  "皇甫",  "尉迟",  "公羊",  "澹台",  "公冶",  "宗政",  "濮阳",
-            //
             "淳于",  "单于",  "太叔",  "申屠",  "公孙",  "仲孙",  "轩辕",  "令狐",
-            //                                           lǘ qiū
             "钟离",  "宇文",  "长孙",  "慕容",  "鲜于",  "闾丘",  "司徒",  "司空",
-            //        zǐ jū   zhuān sūn                          yuè zhèng
             "司寇",  "子车",  "颛孙",  "端木",  "巫马",  "公西",  "乐正",  "公良",
-            //               duàn gān
             "拓跋",  "宰父",  "段干",  "百里",  "东郭",  "南门",  "呼延",  "归海",
-            //
             "羊舌",  "梁丘",  "左丘",  "东门",  "西门",  "第五",  "有莘",  "南宫",
         };
 
@@ -159,13 +153,38 @@ namespace RGuang.Kit
         /// <param name="NameCount">除姓氏外的名字字数【默认1个】</param>
         /// <param name="isLady">true随机女士名，false随机男士名，默认false</param>
         /// <returns></returns>
-        public static string RandomNameWithSurname(int NameCount = 1, bool isLady = false)
+        public static string GetRandomNameWithSurname(int NameCount = 2, bool isLady = false)
         {
-            string surname = GetRandomSurname(GetRandomByCrypto());
-            string character = isLady ?
-                                GetRandomCharacter(LadyCharacters, GetRandomByCrypto())
-                              : GetRandomCharacter(ManCharacters, GetRandomByCrypto());
-            return surname + character;
+            //姓
+            StringBuilder sb = new StringBuilder(GetRandomSurname(GetRandomByCrypto()));
+            //字库选择
+            var data = isLady ? LadyCharacters : ManCharacters;
+            //生成指定数量名
+            for (int i = 0; i < NameCount; i++)
+            {
+                sb.Append(GetRandomCharacter(data, GetRandomByCrypto()));
+            }
+
+            return sb.ToString();
+        }
+        /// <summary>
+        /// 随机获取一个带姓氏的中文名
+        /// 中文名带姓氏、单姓氏格式ABB，复姓格式ABCC。
+        /// </summary>
+        /// <param name="isLady">true随机女士名，false随机男士名，默认false</param>
+        /// <returns></returns>
+        public static string GetRandomNameFormatABB(bool isLady = false)
+        {
+            //姓
+            StringBuilder sb = new StringBuilder(GetRandomSurname(GetRandomByCrypto()));
+            //字库选择
+            var data = isLady ? LadyCharacters : ManCharacters;
+
+            var ch = GetRandomCharacter(data, GetRandomByCrypto());
+            sb.Append(ch);
+            sb.Append(ch);
+
+            return sb.ToString();
         }
         /// <summary>
         /// 获取随机姓氏（单姓或复姓）
@@ -188,6 +207,7 @@ namespace RGuang.Kit
         public static string GetRandomCompoundSurname(int randomSeed = 0) => GetRandomCharacter(CompoundSurnames, randomSeed);
         /// <summary>
         /// 从指定字符列表中获取随机字符
+        /// <param name="characters">字库</param>
         /// </summary>
         public static string GetRandomCharacter(List<string> characters, int randomSeed = 0)
         {

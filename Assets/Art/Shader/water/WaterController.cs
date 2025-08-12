@@ -1,4 +1,5 @@
 using System;
+using RGuang.Attribute;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -52,14 +53,14 @@ namespace RGuang.IEffect
 
         [Space(20.0f)]
         //水特效材质
-        [SerializeField] private Material m_waterMat;
+        [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_waterMat;
         //存储目标默认材质
-        [SerializeField] private Material m_defaultMat;
+        [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_defaultMat;
         //描边材质用的shader名
-        private string m_shaderName = "Shader Graphs/水";
+        private readonly string m_shaderName = "Shader Graphs/Water";
 
         #region Unity Func
-        private void Awake()
+        protected virtual void Awake()
         {
             m_img = transform.GetComponent<Image>();
             m_spriteRender = transform.GetComponent<SpriteRenderer>();
@@ -68,14 +69,14 @@ namespace RGuang.IEffect
             InstanceRes();
         }
 
-        private void OnDestroy()
+        protected virtual void OnDestroy()
         {
             SwitchMaterial2Default();
             DisposeRes();
         }
 
 #if UNITY_EDITOR
-        private void OnValidate()
+        protected virtual void OnValidate()
         {
             SetEnableWater(m_enableWater);
             SetWaterMainTex(m_waterMainTex);
@@ -97,57 +98,57 @@ namespace RGuang.IEffect
         /// 获取水特效的启用状态【true启用】
         /// </summary>
         /// <returns></returns>
-        public bool GetEnableWater() => m_enableWater;
+        public virtual bool GetEnableWater() => m_enableWater;
         /// <summary>
         /// 获取水特效的贴图
         /// </summary>
         /// <returns></returns>
-        public Texture GetWaterMainTex() => m_waterMainTex;
+        public virtual Texture GetWaterMainTex() => m_waterMainTex;
         /// <summary>
         /// 获取水流速
         /// </summary>
         /// <returns></returns>
-        public float GetWaterSpeed() => m_waterSpeed;
+        public virtual float GetWaterSpeed() => m_waterSpeed;
         /// <summary>
         /// 获取水的折射率
         /// </summary>
         /// <returns></returns>
-        public float GetWaterRefraction() => m_waterRefraction;
+        public virtual float GetWaterRefraction() => m_waterRefraction;
         /// <summary>
         /// 获取水折射光的密度
         /// </summary>
         /// <returns></returns>
-        public float GetWaterRefractedLightDensity() => m_waterRefractedLightDensity;
+        public virtual float GetWaterRefractedLightDensity() => m_waterRefractedLightDensity;
         /// <summary>
         /// 获取水高度
         /// </summary>
         /// <returns></returns>
-        public float GetWaterHeight() => m_waterHeight;
+        public virtual float GetWaterHeight() => m_waterHeight;
         /// <summary>
         /// 获取水颜色
         /// </summary>
         /// <returns></returns>
-        public Color GetWaterColor() => m_waterColor;
+        public virtual Color GetWaterColor() => m_waterColor;
         /// <summary>
         /// 获取水浪大小
         /// </summary>
         /// <returns></returns>
-        public float GetWaterWaveScale() => m_waterWaveScale;
+        public virtual float GetWaterWaveScale() => m_waterWaveScale;
         /// <summary>
         /// 获取浪花启用状态【true启用】
         /// </summary>
         /// <returns></returns>
-        public bool GetEnableWaterFoam() => m_enableWaterFoam;
+        public virtual bool GetEnableWaterFoam() => m_enableWaterFoam;
         /// <summary>
         /// 获取浪花颜色
         /// </summary>
         /// <returns></returns>
-        public Color GetWaterFoamColor() => m_waterFoamColor;
+        public virtual Color GetWaterFoamColor() => m_waterFoamColor;
         /// <summary>
         /// 获取整体水特效的透明度
         /// </summary>
         /// <returns></returns>
-        public float GetWaterAlpha() => m_waterAlpha;
+        public virtual float GetWaterAlpha() => m_waterAlpha;
         #endregion
 
         #region Setter
@@ -155,7 +156,7 @@ namespace RGuang.IEffect
         /// 设置水特效启用状态【true启用】
         /// </summary>
         /// <param name="enableWater"></param>
-        public void SetEnableWater(bool enableWater)
+        public virtual void SetEnableWater(bool enableWater)
         {
             m_enableWater = enableWater;
             if (m_enableWater)
@@ -171,7 +172,7 @@ namespace RGuang.IEffect
         /// 设置水特效的贴图
         /// </summary>
         /// <param name="waterMainTex"></param>
-        public void SetWaterMainTex(Texture waterMainTex)
+        public virtual void SetWaterMainTex(Texture waterMainTex)
         {
             m_waterMainTex = waterMainTex;
             RefreshWaterMainTex();
@@ -180,7 +181,7 @@ namespace RGuang.IEffect
         /// 设置水流速
         /// </summary>
         /// <param name="waterSpeed"></param>
-        public void SetWaterSpeed(float waterSpeed)
+        public virtual void SetWaterSpeed(float waterSpeed)
         {
             m_waterSpeed = UnityEngine.Mathf.Max(waterSpeed, 0.0f);
             RefreshWaterSpeed();
@@ -189,7 +190,7 @@ namespace RGuang.IEffect
         /// 设置水的折射率
         /// </summary>
         /// <param name="waterRefraction"></param>
-        public void SetWaterRefraction(float waterRefraction)
+        public virtual void SetWaterRefraction(float waterRefraction)
         {
             m_waterRefraction = UnityEngine.Mathf.Max(waterRefraction, 0.0f);
             RefreshWaterRefraction();
@@ -198,7 +199,7 @@ namespace RGuang.IEffect
         /// 设置水折射的光密度
         /// </summary>
         /// <param name="waterRefractedLightDensity"></param>
-        public void SetWaterRefractedLightDensity(float waterRefractedLightDensity)
+        public virtual void SetWaterRefractedLightDensity(float waterRefractedLightDensity)
         {
             m_waterRefractedLightDensity = UnityEngine.Mathf.Max(waterRefractedLightDensity, 0.0f);
             RefreshWaterRefractedLightDensity();
@@ -207,7 +208,7 @@ namespace RGuang.IEffect
         /// 设置水高度
         /// </summary>
         /// <param name="waterHeight"></param>
-        public void SetWaterHeight(float waterHeight)
+        public virtual void SetWaterHeight(float waterHeight)
         {
             m_waterHeight = UnityEngine.Mathf.Clamp(waterHeight, 0.0f, 1.0f);
             RefreshWaterHeight();
@@ -216,7 +217,7 @@ namespace RGuang.IEffect
         /// 设置水的颜色
         /// </summary>
         /// <param name="waterColor"></param>
-        public void SetWaterColor(Color waterColor)
+        public virtual void SetWaterColor(Color waterColor)
         {
             m_waterColor = waterColor;
             RefreshWaterColor();
@@ -225,7 +226,7 @@ namespace RGuang.IEffect
         /// 设置水浪大小
         /// </summary>
         /// <param name="waterWaveScale"></param>
-        public void SetWaterWaveScale(float waterWaveScale)
+        public virtual void SetWaterWaveScale(float waterWaveScale)
         {
             m_waterWaveScale = UnityEngine.Mathf.Max(waterWaveScale, 0.0f);
             RefreshWaterWaveScale();
@@ -234,7 +235,7 @@ namespace RGuang.IEffect
         /// 设置水浪花的启用状态【true启用】
         /// </summary>
         /// <param name="enableWaterFoam"></param>
-        public void SetEnableWaterFoam(bool enableWaterFoam)
+        public virtual void SetEnableWaterFoam(bool enableWaterFoam)
         {
             m_enableWaterFoam = enableWaterFoam;
             RefreshEnableWaterFoam();
@@ -243,7 +244,7 @@ namespace RGuang.IEffect
         /// 设置水浪花的颜色
         /// </summary>
         /// <param name="waterFoamColor"></param>
-        public void SetWaterFoamColor(Color waterFoamColor)
+        public virtual void SetWaterFoamColor(Color waterFoamColor)
         {
             m_waterFoamColor = waterFoamColor;
             RefreshWaterFoamColor();
@@ -252,7 +253,7 @@ namespace RGuang.IEffect
         /// 设置整体水特效的透明度
         /// </summary>
         /// <param name="waterAlpha"></param>
-        public void SetWaterAlpha(float waterAlpha)
+        public virtual void SetWaterAlpha(float waterAlpha)
         {
             m_waterAlpha = UnityEngine.Mathf.Clamp01(waterAlpha);
             RefreshWaterAlpha();
@@ -260,7 +261,7 @@ namespace RGuang.IEffect
         #endregion
 
 
-        private void SwitchMaterial2Default()
+        protected void SwitchMaterial2Default()
         {
             if (m_img != null)
             {
@@ -275,7 +276,7 @@ namespace RGuang.IEffect
                 m_render.material = m_defaultMat;
             }
         }
-        private void SwitchMaterial2Water()
+        protected void SwitchMaterial2Water()
         {
             if (m_img != null)
             {
@@ -292,50 +293,50 @@ namespace RGuang.IEffect
         }
 
         #region 刷新水特效材质数据
-        private void RefreshWaterMainTex()
+        protected void RefreshWaterMainTex()
         {
             if (m_waterMat) m_waterMat.SetTexture(m_waterMainTexID, GetWaterMainTex());
         }
-        private void RefreshWaterSpeed()
+        protected void RefreshWaterSpeed()
         {
             if (m_waterMat) m_waterMat.SetFloat(m_waterSpeedID, GetWaterSpeed());
         }
-        private void RefreshWaterRefraction()
+        protected void RefreshWaterRefraction()
         {
             if (m_waterMat) m_waterMat.SetFloat(m_waterRefractionID, GetWaterRefraction());
         }
-        private void RefreshWaterRefractedLightDensity()
+        protected void RefreshWaterRefractedLightDensity()
         {
             if (m_waterMat) m_waterMat.SetFloat(m_waterRefractedLightDensityID, GetWaterRefractedLightDensity());
         }
-        private void RefreshWaterHeight()
+        protected void RefreshWaterHeight()
         {
             if (m_waterMat) m_waterMat.SetFloat(m_waterHeightID, GetWaterHeight());
         }
-        private void RefreshWaterColor()
+        protected void RefreshWaterColor()
         {
             if (m_waterMat) m_waterMat.SetColor(m_waterColorID, GetWaterColor());
         }
-        private void RefreshWaterWaveScale()
+        protected void RefreshWaterWaveScale()
         {
             if (m_waterMat) m_waterMat.SetFloat(m_waterWaveScaleID, GetWaterWaveScale());
         }
-        private void RefreshEnableWaterFoam()
+        protected void RefreshEnableWaterFoam()
         {
             if (m_waterMat) m_waterMat.SetFloat(m_enableWaterFoamID, GetEnableWaterFoam() ? 1.0f : 0.0f);
         }
-        private void RefreshWaterFoamColor()
+        protected void RefreshWaterFoamColor()
         {
             if (m_waterMat) m_waterMat.SetColor(m_waterFoamID, GetWaterFoamColor());
         }
-        private void RefreshWaterAlpha()
+        protected void RefreshWaterAlpha()
         {
             if (m_waterMat) m_waterMat.SetFloat(m_waterAlphaID, GetWaterAlpha());
         }
         #endregion
 
         #region Res Mgr
-        private void InstanceRes()
+        protected void InstanceRes()
         {
             DisposeRes();
             m_waterMat = Instantiate(new Material(Shader.Find(m_shaderName)));
@@ -364,7 +365,7 @@ namespace RGuang.IEffect
             RefreshWaterFoamColor();
             RefreshWaterAlpha();
         }
-        private void DisposeRes()
+        protected void DisposeRes()
         {
             if (m_waterMat) DestroyImmediate(m_waterMat, true);
             m_waterMat = null;

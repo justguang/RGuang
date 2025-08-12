@@ -1,3 +1,4 @@
+using RGuang.Attribute;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -32,15 +33,15 @@ namespace RGuang.IEffect
 
         [Space(20.0f)]
         //目标飘扬材质
-        [SerializeField] private Material m_flagWaftMat;
+        [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_flagWaftMat;
         //目标默认材质
-        [SerializeField] private Material m_defaultMat;
+        [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_defaultMat;
         //像素化shader名
-        private string m_shaderName = "Shader Graphs/旗帜飘扬";
+        private readonly string m_shaderName = "Shader Graphs/FlagWaft";
 
 
         #region Unity Func
-        private void Awake()
+        protected virtual void Awake()
         {
             m_img = transform.GetComponent<Image>();
             m_spriteRender = transform.GetComponent<SpriteRenderer>();
@@ -48,13 +49,13 @@ namespace RGuang.IEffect
             InstancRes();
         }
 
-        private void OnDestroy()
+        protected virtual void OnDestroy()
         {
             SwitchMaterial2Default();
             DisposeRes();
         }
 #if UNITY_EDITOR
-        private void OnValidate()
+        protected virtual void OnValidate()
         {
             SetEnableFlagWaft(m_enableFlagWaft);
             SetFlagWaftMainTex(m_flagWaftMainTex);
@@ -62,7 +63,7 @@ namespace RGuang.IEffect
             SetWindScale(m_windScale);
             SetWindDirection(m_windDir);
         }
-        //private void Update()
+        //protected virtual void Update()
         //{
         //    if (Input.GetKeyUp(KeyCode.A))
         //    {
@@ -90,27 +91,27 @@ namespace RGuang.IEffect
         /// 获取飘扬的启用状态【true启用】
         /// </summary>
         /// <returns></returns>
-        public bool GetEnableFlagWaft() => m_enableFlagWaft;
+        public virtual bool GetEnableFlagWaft() => m_enableFlagWaft;
         /// <summary>
         /// 获取飘扬特效的贴图
         /// </summary>
         /// <returns></returns>
-        public Texture GetFlagWaftMainTex() => m_flagWaftMainTex;
+        public virtual Texture GetFlagWaftMainTex() => m_flagWaftMainTex;
         /// <summary>
         /// 获取飘扬时的风速
         /// </summary>
         /// <returns></returns>
-        public float GetWindSpeed() => m_windSpeed;
+        public virtual float GetWindSpeed() => m_windSpeed;
         /// <summary>
         /// 获取飘扬时的风大小
         /// </summary>
         /// <returns></returns>
-        public float GetWindScale() => m_windScale;
+        public virtual float GetWindScale() => m_windScale;
         /// <summary>
         /// 获取飘扬时的风向
         /// </summary>
         /// <returns></returns>
-        public Vector2 GetWindDirection() => m_windDir;
+        public virtual Vector2 GetWindDirection() => m_windDir;
         #endregion
 
         #region Public Setter
@@ -118,7 +119,7 @@ namespace RGuang.IEffect
         /// 设置旗帜飘扬特效启用状态【true启用】
         /// </summary>
         /// <param name="enableFlagWaft"></param>
-        public void SetEnableFlagWaft(bool enableFlagWaft)
+        public virtual void SetEnableFlagWaft(bool enableFlagWaft)
         {
             m_enableFlagWaft = enableFlagWaft;
             if (m_enableFlagWaft)
@@ -134,7 +135,7 @@ namespace RGuang.IEffect
         /// 设置飘扬特效的贴图
         /// </summary>
         /// <param name="flagWaftMainTex"></param>
-        public void SetFlagWaftMainTex(Texture flagWaftMainTex)
+        public virtual void SetFlagWaftMainTex(Texture flagWaftMainTex)
         {
             m_flagWaftMainTex = flagWaftMainTex;
             RefreshFlagWaftMainTex();
@@ -143,7 +144,7 @@ namespace RGuang.IEffect
         /// 设置飘扬时的风速
         /// </summary>
         /// <param name="windSpeed"></param>
-        public void SetWindSpeed(float windSpeed)
+        public virtual void SetWindSpeed(float windSpeed)
         {
             m_windSpeed = UnityEngine.Mathf.Max(windSpeed, 0.0f);
             RefreshWindSpeed();
@@ -152,7 +153,7 @@ namespace RGuang.IEffect
         /// 设置飘扬时的风大小
         /// </summary>
         /// <param name="windScale"></param>
-        public void SetWindScale(float windScale)
+        public virtual void SetWindScale(float windScale)
         {
             m_windScale = UnityEngine.Mathf.Max(windScale, 0.0f);
             RefreshWindScale();
@@ -161,7 +162,7 @@ namespace RGuang.IEffect
         /// 设置飘扬时的风向
         /// </summary>
         /// <param name="windDirection"></param>
-        public void SetWindDirection(Vector2 windDirection)
+        public virtual void SetWindDirection(Vector2 windDirection)
         {
             m_windDir = windDirection;
             RefreshWindDirection();
@@ -169,24 +170,24 @@ namespace RGuang.IEffect
         #endregion
 
 
-        private void RefreshFlagWaftMainTex()
+        protected void RefreshFlagWaftMainTex()
         {
             if (m_flagWaftMat) m_flagWaftMat.SetTexture(m_flagWaftMainTexID, GetFlagWaftMainTex());
         }
-        private void RefreshWindSpeed()
+        protected void RefreshWindSpeed()
         {
             if (m_flagWaftMat) m_flagWaftMat.SetFloat(m_windSpeedID, GetWindSpeed());
         }
-        private void RefreshWindScale()
+        protected void RefreshWindScale()
         {
             if (m_flagWaftMat) m_flagWaftMat.SetFloat(m_windScaleID, GetWindScale());
         }
-        private void RefreshWindDirection()
+        protected void RefreshWindDirection()
         {
             if (m_flagWaftMat) m_flagWaftMat.SetVector(m_windDirID, GetWindDirection());
         }
 
-        private void SwitchMaterial2Default()
+        protected void SwitchMaterial2Default()
         {
             if (m_img != null)
             {
@@ -201,7 +202,7 @@ namespace RGuang.IEffect
                 m_render.material = m_defaultMat;
             }
         }
-        private void SwitchMaterial2FlagWaft()
+        protected void SwitchMaterial2FlagWaft()
         {
             if (m_img != null)
             {
@@ -219,10 +220,11 @@ namespace RGuang.IEffect
 
 
         #region Res Mgr
-        private void InstancRes()
+        protected void InstancRes()
         {
             DisposeRes();
             m_flagWaftMat = Instantiate(new Material(Shader.Find(m_shaderName)));
+
             if (m_img != null)
             {
                 m_defaultMat = m_img.material;
@@ -238,7 +240,7 @@ namespace RGuang.IEffect
 
 
         }
-        private void DisposeRes()
+        protected void DisposeRes()
         {
             if (m_flagWaftMat) DestroyImmediate(m_flagWaftMat, true);
             m_flagWaftMat = null;

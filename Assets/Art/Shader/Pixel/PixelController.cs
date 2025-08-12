@@ -1,13 +1,14 @@
 using System;
+using DG.Tweening;
+using RGuang.Attribute;
 using UnityEngine;
 using UnityEngine.UI;
-using DG.Tweening;
 
 namespace RGuang.IEffect
 {
     /// <summary>
     /// 像素化特效
-    /// Shader = [Shader Graphs/像素化]
+    /// Shader = [Shader Graphs/Pixel]
     /// </summary>
     public class PixelController : MonoBehaviour
     {
@@ -35,14 +36,14 @@ namespace RGuang.IEffect
 
         [Space(20.0f)]
         //目标像素化材质
-        [SerializeField] private Material m_pixelMat;
+        [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_pixelMat;
         //目标默认材质
-        [SerializeField] private Material m_defaultMat;
+        [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_defaultMat;
         //像素化shader名
-        private string m_shaderName = "Shader Graphs/像素化";
+        private readonly string m_shaderName = "Shader Graphs/Pixel";
 
         #region Unity Fun
-        private void Awake()
+        protected virtual void Awake()
         {
             m_img = transform.GetComponent<Image>();
             m_spriteRender = transform.GetComponent<SpriteRenderer>();
@@ -51,13 +52,13 @@ namespace RGuang.IEffect
 
         }
 
-        private void OnDestroy()
+        protected virtual void OnDestroy()
         {
             SwitchMaterial2Default();
             DisposeRes();
         }
 #if UNITY_EDITOR
-        private void OnValidate()
+        protected virtual void OnValidate()
         {
             SetEnablePixel(m_enablePixel);
             SetDuration(m_duration);
@@ -65,7 +66,7 @@ namespace RGuang.IEffect
             SetPixelColumns(m_pixelColumns);
             SetPixelMainTex(m_pixelMainTex);
         }
-        //private void Update()
+        //protected virtual void Update()
         //{
         //    if (Input.GetKeyUp(KeyCode.A))
         //    {
@@ -92,7 +93,7 @@ namespace RGuang.IEffect
         /// 播放动画像素化
         /// </summary>
         /// <param name="onFinishCallback">播放动画完毕后回调</param>
-        public void PlayPixel(Action onFinishCallback)
+        public virtual void PlayPixel(Action onFinishCallback)
         {
             int endRows = GetPixelRows();
             int endColumns = GetPixelColumns();
@@ -110,7 +111,7 @@ namespace RGuang.IEffect
         /// 设置像素化启用状态【true启用，false禁用】
         /// </summary>
         /// <param name="newEnable"></param>
-        public void SetEnablePixel(bool newEnable)
+        public virtual void SetEnablePixel(bool newEnable)
         {
             m_enablePixel = newEnable;
             if (m_enablePixel)
@@ -126,7 +127,7 @@ namespace RGuang.IEffect
         /// 设置像素化时长【秒】
         /// </summary>
         /// <param name="newDuration"></param>
-        public void SetDuration(float newDuration)
+        public virtual void SetDuration(float newDuration)
         {
             m_duration = UnityEngine.Mathf.Max(newDuration, 0.0f);
         }
@@ -134,7 +135,7 @@ namespace RGuang.IEffect
         /// 设置像素行数
         /// </summary>
         /// <param name="newRows"></param>
-        public void SetPixelRows(int newRows)
+        public virtual void SetPixelRows(int newRows)
         {
             m_pixelRows = UnityEngine.Mathf.Max(newRows, 1);
             RefreshPixelRows();
@@ -143,7 +144,7 @@ namespace RGuang.IEffect
         /// 设置像素列数
         /// </summary>
         /// <param name="newColumns"></param>
-        public void SetPixelColumns(int newColumns)
+        public virtual void SetPixelColumns(int newColumns)
         {
             m_pixelColumns = UnityEngine.Mathf.Max(newColumns, 1);
             RefreshPixelColumns();
@@ -152,7 +153,7 @@ namespace RGuang.IEffect
         /// 设置像素化特效的贴图
         /// </summary>
         /// <param name="pixelMainTex"></param>
-        public void SetPixelMainTex(Texture pixelMainTex)
+        public virtual void SetPixelMainTex(Texture pixelMainTex)
         {
             m_pixelMainTex = pixelMainTex;
             RefreshPixelMainTex();
@@ -162,31 +163,31 @@ namespace RGuang.IEffect
         /// 获取像素化启用状态
         /// </summary>
         /// <returns></returns>
-        public bool GetEnablePixel() => m_enablePixel;
+        public virtual bool GetEnablePixel() => m_enablePixel;
         /// <summary>
         /// 获取像素化动画时长【秒】
         /// </summary>
         /// <returns></returns>
-        public float GetDuartion() => m_duration;
+        public virtual float GetDuartion() => m_duration;
         /// <summary>
         /// 获取像素行数
         /// </summary>
         /// <returns></returns>
-        public int GetPixelRows() => m_pixelRows;
+        public virtual int GetPixelRows() => m_pixelRows;
         /// <summary>
         /// 获取像素列数
         /// </summary>
         /// <returns></returns>
-        public int GetPixelColumns() => m_pixelColumns;
+        public virtual int GetPixelColumns() => m_pixelColumns;
         /// <summary>
         /// 获取像素化特效的贴图
         /// </summary>
         /// <returns></returns>
-        public Texture GetPixelMainTex() => m_pixelMainTex;
+        public virtual Texture GetPixelMainTex() => m_pixelMainTex;
         #endregion
 
 
-        private void SwitchMaterial2Default()
+        protected void SwitchMaterial2Default()
         {
             if (m_img != null)
             {
@@ -201,7 +202,7 @@ namespace RGuang.IEffect
                 m_render.material = m_defaultMat;
             }
         }
-        private void SwitchMaterial2Pixel()
+        protected void SwitchMaterial2Pixel()
         {
             if (m_img != null)
             {
@@ -218,21 +219,21 @@ namespace RGuang.IEffect
         }
 
 
-        private void RefreshPixelRows()
+        protected void RefreshPixelRows()
         {
             if (m_pixelMat) m_pixelMat.SetFloat(m_pixelAmountRowsID, GetPixelRows());
         }
-        private void RefreshPixelColumns()
+        protected void RefreshPixelColumns()
         {
             if (m_pixelMat) m_pixelMat.SetFloat(m_pixelAmountColumnsID, GetPixelColumns());
         }
-        private void RefreshPixelMainTex()
+        protected void RefreshPixelMainTex()
         {
             if (m_pixelMat) m_pixelMat.SetTexture(m_pixelMainTexID, GetPixelMainTex());
         }
 
         #region Res Mgr
-        private void InstancRes()
+        protected void InstancRes()
         {
             DisposeRes();
             m_pixelMat = Instantiate(new Material(Shader.Find(m_shaderName)));
@@ -254,7 +255,7 @@ namespace RGuang.IEffect
             RefreshPixelColumns();
             RefreshPixelMainTex();
         }
-        private void DisposeRes()
+        protected void DisposeRes()
         {
             if (m_pixelMat) DestroyImmediate(m_pixelMat, true);
             m_pixelMat = null;

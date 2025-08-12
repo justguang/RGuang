@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using RGuang.Attribute;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,7 +8,7 @@ namespace RGuang.IEffect
 {
     /// <summary>
     /// 溶解特效
-    /// Shader = [Shader Graphs/溶解]
+    /// Shader = [Shader Graphs/Dissolve]
     /// </summary>
     public class DissolveController : MonoBehaviour
     {
@@ -40,15 +41,15 @@ namespace RGuang.IEffect
 
         [Space(20.0f)]
         //溶解材质
-        [SerializeField] private Material m_dissolveMat;
+        [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_dissolveMat;
         //存储目标对象默认材质
-        [SerializeField] private Material m_defaultMat;
+        [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_defaultMat;
         //材质用的shader名
-        private string m_shaderName = "Shader Graphs/溶解";
+        private readonly string m_shaderName = "Shader Graphs/Dissolve";
 
 
         #region Unity Func
-        private void Awake()
+        protected virtual void Awake()
         {
             m_img = transform.GetComponent<Image>();
             m_spriteRender = transform.GetComponent<SpriteRenderer>();
@@ -57,7 +58,7 @@ namespace RGuang.IEffect
             InstanceRes();
 
         }
-        private void OnDestroy()
+        protected virtual void OnDestroy()
         {
             SwitchMaterial2Defaul();
             DisposeRes();
@@ -65,7 +66,7 @@ namespace RGuang.IEffect
 
 
 #if UNITY_EDITOR
-        private void OnValidate()
+        protected virtual void OnValidate()
         {
             SetDissolveDuration(m_duration);
             SetEnableDissolve(m_enableDissolve);
@@ -75,7 +76,7 @@ namespace RGuang.IEffect
             SetDissolveMainTex(m_dissolveMainTex);
         }
 
-        //private void Update()
+        //protected virtual void Update()
         //{
         //    if (Input.GetKeyUp(KeyCode.A))
         //    {
@@ -102,7 +103,7 @@ namespace RGuang.IEffect
         /// 溶解
         /// </summary>
         /// <param name="onFinishCallback">溶解完成后的回调</param>
-        public void PlayDissolve(Action onFinishCallback)
+        public virtual void PlayDissolve(Action onFinishCallback)
         {
             SetterLerpValue(1.0f);
             SetEnableDissolve(true);
@@ -112,7 +113,7 @@ namespace RGuang.IEffect
         /// 反向溶解
         /// </summary>
         /// <param name="onFinishCallback">反向溶解完成后的回调</param>
-        public void PlayUnDissolve(Action onFinishCallback)
+        public virtual void PlayUnDissolve(Action onFinishCallback)
         {
             SetterLerpValue(0.0f);
             SetEnableDissolve(true);
@@ -124,36 +125,36 @@ namespace RGuang.IEffect
         /// 获取溶解启用状态【true启用】
         /// </summary>
         /// <returns></returns>
-        public bool GetEnableDissolve() => m_enableDissolve;
+        public virtual bool GetEnableDissolve() => m_enableDissolve;
         /// <summary>
         /// 获取溶解出的颜色
         /// </summary>
         /// <returns></returns>
-        public Color GetDissolveColor() => m_dissolveColor;
+        public virtual Color GetDissolveColor() => m_dissolveColor;
         /// <summary>
         /// 获取单个溶解点的大小
         /// </summary>
         /// <returns></returns>
-        public float GetDissolveScale() => m_dissolveScale;
+        public virtual float GetDissolveScale() => m_dissolveScale;
         /// <summary>
         /// 获取溶解噪点
         /// </summary>
         /// <returns></returns>
-        public float GetDissolvePoint() => m_dissolvePoint;
+        public virtual float GetDissolvePoint() => m_dissolvePoint;
         /// <summary>
         /// 获取溶解时长【秒】
         /// </summary>
         /// <returns></returns>
-        public float GetDissolveDuration() => m_duration;
+        public virtual float GetDissolveDuration() => m_duration;
         /// <summary>
         /// 获取溶解特效贴图
         /// </summary>
         /// <returns></returns>
-        public Texture GetDissolveMainTex() => m_dissolveMainTex;
+        public virtual Texture GetDissolveMainTex() => m_dissolveMainTex;
         #endregion
 
         #region Public Setter
-        public void SetEnableDissolve(bool enableDissolve)
+        public virtual void SetEnableDissolve(bool enableDissolve)
         {
             m_enableDissolve = enableDissolve;
             if (m_enableDissolve)
@@ -169,7 +170,7 @@ namespace RGuang.IEffect
         /// 设置溶解出的颜色
         /// </summary>
         /// <param name="newDissolveColor"></param>
-        public void SetDissolveColor(Color newDissolveColor)
+        public virtual void SetDissolveColor(Color newDissolveColor)
         {
             m_dissolveColor = newDissolveColor;
             RefreshDissolveColor();
@@ -178,7 +179,7 @@ namespace RGuang.IEffect
         /// 设置单个溶解点的大小
         /// </summary>
         /// <param name="newDissolveScale">大小【0~1】</param>
-        public void SetDissolveScale(float newDissolveScale)
+        public virtual void SetDissolveScale(float newDissolveScale)
         {
             m_dissolveScale = UnityEngine.Mathf.Clamp01(newDissolveScale);
             RefreshDissolveScale();
@@ -187,7 +188,7 @@ namespace RGuang.IEffect
         /// 设置溶解噪点数
         /// </summary>
         /// <param name="newDissolvePoint">噪点数【0~max】</param>
-        public void SetDissolvePoint(float newDissolvePoint)
+        public virtual void SetDissolvePoint(float newDissolvePoint)
         {
             m_dissolvePoint = UnityEngine.Mathf.Max(newDissolvePoint, 0.0f);
             RefreshNoiseScale();
@@ -196,8 +197,8 @@ namespace RGuang.IEffect
         /// 设置溶解总时长【秒】
         /// </summary>
         /// <param name="newDissolveDuration">时长【0~max】</param>
-        public void SetDissolveDuration(float newDissolveDuration) => m_duration = UnityEngine.Mathf.Max(newDissolveDuration, 0);
-        public void SetDissolveMainTex(Texture dissovleMainTex)
+        public virtual void SetDissolveDuration(float newDissolveDuration) => m_duration = UnityEngine.Mathf.Max(newDissolveDuration, 0);
+        public virtual void SetDissolveMainTex(Texture dissovleMainTex)
         {
             m_dissolveMainTex = dissovleMainTex;
             RefreshDissolveMainTex();
@@ -206,7 +207,7 @@ namespace RGuang.IEffect
         #endregion
 
 
-        private void SwitchMaterial2Dissolve()
+        protected void SwitchMaterial2Dissolve()
         {
             if (m_img != null)
             {
@@ -221,7 +222,7 @@ namespace RGuang.IEffect
                 m_render.material = m_dissolveMat;
             }
         }
-        private void SwitchMaterial2Defaul()
+        protected void SwitchMaterial2Defaul()
         {
             if (m_img != null)
             {
@@ -236,42 +237,42 @@ namespace RGuang.IEffect
                 m_render.material = m_defaultMat;
             }
         }
-        private void RefreshDissolveColor()
+        protected void RefreshDissolveColor()
         {
             if (m_dissolveMat) m_dissolveMat.SetColor(m_dissolveColorID, GetDissolveColor());
         }
-        private void RefreshNoiseScale()
+        protected void RefreshNoiseScale()
         {
             if (m_dissolveMat) m_dissolveMat.SetFloat(m_noiseScaleID, GetDissolvePoint());
         }
-        private void RefreshDissolveScale()
+        protected void RefreshDissolveScale()
         {
             if (m_dissolveMat) m_dissolveMat.SetFloat(m_dissolveScaleID, GetDissolveScale());
         }
-        private void RefreshDissolveMainTex()
+        protected void RefreshDissolveMainTex()
         {
             if (m_dissolveMat) m_dissolveMat.SetTexture(m_dissolveMainTexID, GetDissolveMainTex());
         }
-        private void ResetDissolveValue()
+        protected void ResetDissolveValue()
         {
             SetterLerpValue(1.0f);
             OnLerpUpdate();
         }
-        private void OnLerpUpdate()
+        protected void OnLerpUpdate()
         {
             if (m_dissolveMat) m_dissolveMat.SetFloat(m_dissolveValueID, GetterLerpValue());
         }
-        private float GetterLerpValue() => m_dissolveValue;
-        private void SetterLerpValue(float newValue) => m_dissolveValue = UnityEngine.Mathf.Clamp01(newValue);
+        protected float GetterLerpValue() => m_dissolveValue;
+        protected void SetterLerpValue(float newValue) => m_dissolveValue = UnityEngine.Mathf.Clamp01(newValue);
 
 
         #region Res Mgr
-        private void DisposeRes()
+        protected void DisposeRes()
         {
             if (m_dissolveMat) DestroyImmediate(m_dissolveMat, true);
             m_dissolveMat = null;
         }
-        private void InstanceRes()
+        protected void InstanceRes()
         {
             DisposeRes();
             m_dissolveMat = Instantiate(new Material(Shader.Find(m_shaderName)));

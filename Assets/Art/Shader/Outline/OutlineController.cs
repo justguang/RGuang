@@ -1,4 +1,5 @@
 using System;
+using RGuang.Attribute;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -35,14 +36,14 @@ namespace RGuang.IEffect
 
         [Space(20.0f)]
         //描边材质
-        [SerializeField] private Material m_outlineMat;
+        [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_outlineMat;
         //存储目标默认材质
-        [SerializeField] private Material m_defaultMat;
+        [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_defaultMat;
         //描边材质用的shader名
-        private string m_shaderName = "Shader Graphs/描边";
+        private readonly string m_shaderName = "Shader Graphs/Outline";
 
         #region Unity Func
-        private void Awake()
+        protected virtual void Awake()
         {
             m_img = transform.GetComponent<Image>();
             m_spriteRender = transform.GetComponent<SpriteRenderer>();
@@ -51,14 +52,14 @@ namespace RGuang.IEffect
 
         }
 
-        private void OnDestroy()
+        protected virtual void OnDestroy()
         {
             SwitchMaterial2Default();
             DisposeRes();
         }
 
 #if UNITY_EDITOR
-        private void OnValidate()
+        protected virtual void OnValidate()
         {
             SetEnableOutline(m_enableOutline);
             SetOutlineColor(m_outlineColor);
@@ -77,8 +78,8 @@ namespace RGuang.IEffect
         /// 获取描边效果的启用状态【true启用】
         /// </summary>
         /// <returns></returns>
-        public bool GetEnableOutline() => m_enableOutline;
-        public void SetEnableOutline(bool enableOutline)
+        public virtual bool GetEnableOutline() => m_enableOutline;
+        public virtual void SetEnableOutline(bool enableOutline)
         {
             m_enableOutline = enableOutline;
             if (m_enableOutline)
@@ -90,45 +91,45 @@ namespace RGuang.IEffect
                 SwitchMaterial2Default();
             }
         }
-        public Color GetOutlineColor() => m_outlineColor;
-        public void SetOutlineColor(Color outlineColor)
+        public virtual Color GetOutlineColor() => m_outlineColor;
+        public virtual void SetOutlineColor(Color outlineColor)
         {
             m_outlineColor = outlineColor;
             RefreshOutlineColor();
         }
-        public float GetOutlineLeft() => m_outlineLeft;
-        public void SetOutlineLeft(float outlineLeft)
+        public virtual float GetOutlineLeft() => m_outlineLeft;
+        public virtual void SetOutlineLeft(float outlineLeft)
         {
             m_outlineLeft = UnityEngine.Mathf.Clamp(outlineLeft, 0.0f, 0.10f);
             RefreshOutlineScale();
         }
-        public float GetOutlineRight() => m_outlineRight;
-        public void SetOutlineRight(float outlineRight)
+        public virtual float GetOutlineRight() => m_outlineRight;
+        public virtual void SetOutlineRight(float outlineRight)
         {
             m_outlineRight = UnityEngine.Mathf.Clamp(outlineRight, 0.0f, 0.10f);
             RefreshOutlineScale();
         }
-        public float GetOutlineTop() => m_outlineTop;
-        public void SetOutlineTop(float outlineTop)
+        public virtual float GetOutlineTop() => m_outlineTop;
+        public virtual void SetOutlineTop(float outlineTop)
         {
             m_outlineTop = UnityEngine.Mathf.Clamp(outlineTop, 0.0f, 0.10f);
             RefreshOutlineScale();
         }
-        public float GetOutlineBottom() => m_outlineBottom;
-        public void SetOutlineBottom(float outlineBottom)
+        public virtual float GetOutlineBottom() => m_outlineBottom;
+        public virtual void SetOutlineBottom(float outlineBottom)
         {
             m_outlineBottom = UnityEngine.Mathf.Clamp(outlineBottom, 0.0f, 0.10f);
             RefreshOutlineScale();
         }
-        public Texture GetOutlineMainTex() => m_outlineMainTex;
-        public void SetOutlineMainTex(Texture outlineMainTex)
+        public virtual Texture GetOutlineMainTex() => m_outlineMainTex;
+        public virtual void SetOutlineMainTex(Texture outlineMainTex)
         {
             m_outlineMainTex = outlineMainTex;
             RefreshOutlineMainTex();
         }
         #endregion
 
-        private void SwitchMaterial2Default()
+        protected void SwitchMaterial2Default()
         {
             if (m_img != null)
             {
@@ -143,7 +144,7 @@ namespace RGuang.IEffect
                 m_render.material = m_defaultMat;
             }
         }
-        private void SwitchMaterial2Outline()
+        protected void SwitchMaterial2Outline()
         {
             if (m_img != null)
             {
@@ -159,7 +160,7 @@ namespace RGuang.IEffect
             }
         }
 
-        private void RefreshOutlineScale()
+        protected void RefreshOutlineScale()
         {
             if (m_outlineMat)
             {
@@ -169,16 +170,16 @@ namespace RGuang.IEffect
                 m_outlineMat.SetFloat(m_outlineBottomID, GetOutlineBottom());
             }
         }
-        private void RefreshOutlineColor()
+        protected void RefreshOutlineColor()
         {
             if (m_outlineMat) m_outlineMat.SetColor(m_outlineColorID, GetOutlineColor());
         }
-        private void RefreshOutlineMainTex()
+        protected void RefreshOutlineMainTex()
         {
             if (m_outlineMat) m_outlineMat.SetTexture(m_outlineMainTexID, GetOutlineMainTex());
         }
         #region Res Mgr
-        private void InstanceRes()
+        protected void InstanceRes()
         {
             DisposeRes();
             m_outlineMat = Instantiate(new Material(Shader.Find(m_shaderName)));
@@ -198,7 +199,7 @@ namespace RGuang.IEffect
             RefreshOutlineColor();
             RefreshOutlineScale();
         }
-        private void DisposeRes()
+        protected void DisposeRes()
         {
             if (m_outlineMat) DestroyImmediate(m_outlineMat, true);
             m_outlineMat = null;

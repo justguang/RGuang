@@ -1,13 +1,15 @@
 using System;
+using DG.Tweening;
+using RGuang.Attribute;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
-using DG.Tweening;
 
 namespace RGuang.IEffect
 {
     /// <summary>
     /// 受击特效
-    /// Shader = [Shader Graphs/2D受击特效]
+    /// Shader = [Shader Graphs/HitEffect]
     /// </summary>
     public class HitEffectController : MonoBehaviour
     {
@@ -31,17 +33,17 @@ namespace RGuang.IEffect
 
         [Space(20.0f)]
         //目标受击的材质
-        [SerializeField] private Material m_hitEffectMat;
+        [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_hitEffectMat;
         //目标默认材质
-        [SerializeField] private Material m_defaultMat;
+        [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_defaultMat;
         //材质使用的shader名
-        private string m_shaderName = "Shader Graphs/受击特效";
+        private readonly string m_shaderName = "Shader Graphs/HitEffect";
 
         //效果动画进度
         private float m_lerpAmount;
 
         #region Unity Fun
-        private void Awake()
+        protected virtual void Awake()
         {
             m_img = transform.GetComponent<Image>();
             m_spriteRender = transform.GetComponent<SpriteRenderer>();
@@ -50,14 +52,14 @@ namespace RGuang.IEffect
             InstenceRes();
         }
 
-        private void OnDestroy()
+        protected virtual void OnDestroy()
         {
             SwitchMaterial2Default();
             DisposeRes();
         }
 
 #if UNITY_EDITOR
-        private void OnValidate()
+        protected virtual void OnValidate()
         {
             SetEnableHitEffect(m_enableHitEfect);
             SetHitEffecDuration(m_duration);
@@ -65,7 +67,7 @@ namespace RGuang.IEffect
             SetHitEffectMainTex(m_hitEffectMainTex);
         }
 
-        //private void Update()
+        //protected virtual void Update()
         //{
         //    if (Input.GetKeyUp(KeyCode.A))
         //    {
@@ -92,7 +94,7 @@ namespace RGuang.IEffect
         /// 播放受击特效
         /// </summary>
         /// <param name="onFinishCalback">播放完毕后的回调</param>
-        public void PlayHitEffect(Action onFinishCalback)
+        public virtual void PlayHitEffect(Action onFinishCalback)
         {
             SetterLerpValue(0.0f);
             SetEnableHitEffect(true);
@@ -102,7 +104,7 @@ namespace RGuang.IEffect
         /// 播放反向受击特效
         /// </summary>
         /// <param name="onFinishCalback">播放完毕后的回调</param>
-        public void PlayUnHitEffect(Action onFinishCalback)
+        public virtual void PlayUnHitEffect(Action onFinishCalback)
         {
             SetterLerpValue(1.0f);
             SetEnableHitEffect(true);
@@ -113,15 +115,15 @@ namespace RGuang.IEffect
         /// </summary>
         /// <param name="targetValue">目标值【0~1】（0为正常值，1为反应值）</param>
         /// <param name="onFinishCallback">缓动完成后的回调</param>
-        public void DoTarget(float targetValue, Action onFinishCallback)
+        public virtual void DoTarget(float targetValue, Action onFinishCallback)
         {
             targetValue = UnityEngine.Mathf.Clamp01(targetValue);
             if (GetEnableHitEffect() == false) SetEnableHitEffect(true);
             DOTween.To(GetterLerpValue, SetterLerpValue, targetValue, GetDuration()).SetEase(Ease.InOutExpo).OnUpdate(OnLerpUpdate).OnComplete(() => onFinishCallback?.Invoke());
         }
 
-        public bool GetEnableHitEffect() => m_enableHitEfect;
-        public void SetEnableHitEffect(bool enableHitEffect)
+        public virtual bool GetEnableHitEffect() => m_enableHitEfect;
+        public virtual void SetEnableHitEffect(bool enableHitEffect)
         {
             m_enableHitEfect = enableHitEffect;
             if (m_enableHitEfect)
@@ -133,19 +135,19 @@ namespace RGuang.IEffect
                 SwitchMaterial2Default();
             }
         }
-        public float GetDuration() => m_duration;
-        public void SetHitEffecDuration(float newDuration)
+        public virtual float GetDuration() => m_duration;
+        public virtual void SetHitEffecDuration(float newDuration)
         {
             m_duration = UnityEngine.Mathf.Max(newDuration, 0.0f);
         }
-        public Color GetColor() => m_color;
-        public void SetColor(Color newColor)
+        public virtual Color GetColor() => m_color;
+        public virtual void SetColor(Color newColor)
         {
             m_color = newColor;
             RefreshHitEffectColor();
         }
-        public Texture GetHitEffectMainTex() => m_hitEffectMainTex;
-        public void SetHitEffectMainTex(Texture hitEffectMainTex)
+        public virtual Texture GetHitEffectMainTex() => m_hitEffectMainTex;
+        public virtual void SetHitEffectMainTex(Texture hitEffectMainTex)
         {
             m_hitEffectMainTex = hitEffectMainTex;
             RefreshHitEffectMainTex();
@@ -153,7 +155,7 @@ namespace RGuang.IEffect
         #endregion
 
 
-        private void SwitchMaterial2Default()
+        protected void SwitchMaterial2Default()
         {
             if (m_img != null)
             {
@@ -168,7 +170,7 @@ namespace RGuang.IEffect
                 m_render.material = m_defaultMat;
             }
         }
-        private void SwitchMaterial2HitEffect()
+        protected void SwitchMaterial2HitEffect()
         {
             if (m_img != null)
             {
@@ -183,24 +185,24 @@ namespace RGuang.IEffect
                 m_render.material = m_hitEffectMat;
             }
         }
-        private void RefreshHitEffectColor()
+        protected void RefreshHitEffectColor()
         {
             if (m_hitEffectMat) m_hitEffectMat.SetColor(m_hitEffectColorID, GetColor());
         }
-        private void RefreshHitEffectMainTex()
+        protected void RefreshHitEffectMainTex()
         {
             if (m_hitEffectMat) m_hitEffectMat.SetTexture(m_hitEffectMainTexID, GetHitEffectMainTex());
         }
 
-        private void OnLerpUpdate()
+        protected void OnLerpUpdate()
         {
             if (m_hitEffectMat) m_hitEffectMat.SetFloat(m_hitEffectAmountID, GetterLerpValue());
         }
-        private float GetterLerpValue() => m_lerpAmount;
-        private void SetterLerpValue(float newValue) => m_lerpAmount = UnityEngine.Mathf.Clamp01(newValue);
+        protected float GetterLerpValue() => m_lerpAmount;
+        protected void SetterLerpValue(float newValue) => m_lerpAmount = UnityEngine.Mathf.Clamp01(newValue);
 
         #region Res Mgr
-        private void InstenceRes()
+        protected void InstenceRes()
         {
             DisposeRes();
             m_hitEffectMat = Instantiate(new Material(Shader.Find(m_shaderName)));
@@ -220,7 +222,7 @@ namespace RGuang.IEffect
             RefreshHitEffectMainTex();
             RefreshHitEffectColor();
         }
-        private void DisposeRes()
+        protected void DisposeRes()
         {
             if (m_hitEffectMat) DestroyImmediate(m_hitEffectMat, true);
             m_hitEffectMat = null;

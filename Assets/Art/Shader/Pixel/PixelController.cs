@@ -13,14 +13,12 @@ namespace RGuang.IEffect
     public class PixelController : MonoBehaviour
     {
         [Header("像素化启用状态"), SerializeField] private bool m_enablePixel = false;
-        [Header("像素化效果贴图"), SerializeField] private Texture m_pixelMainTex;
         [Header("像素化过程时长[秒]"), SerializeField] private float m_duration = 1.0f;
         [Header("像素化时的行数"), SerializeField] private int m_pixelRows = 50;
         [Header("像素化时的列数"), SerializeField] private int m_pixelColumns = 50;
 
 
         #region Shader PropertyID
-        private int m_pixelMainTexID = Shader.PropertyToID("_MainTex");
         //像素化时行数
         private int m_pixelAmountRowsID = Shader.PropertyToID("_PixelAmountRows");
         //像素化时列数
@@ -64,7 +62,6 @@ namespace RGuang.IEffect
             SetDuration(m_duration);
             SetPixelRows(m_pixelRows);
             SetPixelColumns(m_pixelColumns);
-            SetPixelMainTex(m_pixelMainTex);
         }
         //protected virtual void Update()
         //{
@@ -149,15 +146,6 @@ namespace RGuang.IEffect
             m_pixelColumns = UnityEngine.Mathf.Max(newColumns, 1);
             RefreshPixelColumns();
         }
-        /// <summary>
-        /// 设置像素化特效的贴图
-        /// </summary>
-        /// <param name="pixelMainTex"></param>
-        public virtual void SetPixelMainTex(Texture pixelMainTex)
-        {
-            m_pixelMainTex = pixelMainTex;
-            RefreshPixelMainTex();
-        }
 
         /// <summary>
         /// 获取像素化启用状态
@@ -179,11 +167,6 @@ namespace RGuang.IEffect
         /// </summary>
         /// <returns></returns>
         public virtual int GetPixelColumns() => m_pixelColumns;
-        /// <summary>
-        /// 获取像素化特效的贴图
-        /// </summary>
-        /// <returns></returns>
-        public virtual Texture GetPixelMainTex() => m_pixelMainTex;
         #endregion
 
 
@@ -227,10 +210,6 @@ namespace RGuang.IEffect
         {
             if (m_pixelMat) m_pixelMat.SetFloat(m_pixelAmountColumnsID, GetPixelColumns());
         }
-        protected void RefreshPixelMainTex()
-        {
-            if (m_pixelMat) m_pixelMat.SetTexture(m_pixelMainTexID, GetPixelMainTex());
-        }
 
         #region Res Mgr
         protected void InstancRes()
@@ -253,7 +232,6 @@ namespace RGuang.IEffect
 
             RefreshPixelRows();
             RefreshPixelColumns();
-            RefreshPixelMainTex();
         }
         protected void DisposeRes()
         {

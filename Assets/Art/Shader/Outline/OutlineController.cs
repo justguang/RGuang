@@ -11,7 +11,6 @@ namespace RGuang.IEffect
     public class OutlineController : MonoBehaviour
     {
         [Header("描边效果的启用状态"), SerializeField] private bool m_enableOutline = false;
-        [Header("描边效果的贴图"), SerializeField] private Texture m_outlineMainTex;
         [Header("描边颜色"), SerializeField] private Color m_outlineColor = Color.black;
         [Header("描边Left大小"), SerializeField, Range(0.0f, 0.10f)] private float m_outlineLeft = 0.0f;
         [Header("描边Right大小"), SerializeField, Range(0.0f, 0.10f)] private float m_outlineRight = 0.0f;
@@ -19,7 +18,6 @@ namespace RGuang.IEffect
         [Header("描边Bottom大小"), SerializeField, Range(0.0f, 0.10f)] private float m_outlineBottom = 0.0f;
 
         #region Shader PropertyID
-        private int m_outlineMainTexID = Shader.PropertyToID("_MainTex");
         private int m_outlineColorID = Shader.PropertyToID("_OutlineColor");
         private int m_outlineLeftID = Shader.PropertyToID("_OutlineLeft");
         private int m_outlineRightID = Shader.PropertyToID("_OutlineRight");
@@ -67,7 +65,6 @@ namespace RGuang.IEffect
             SetOutlineRight(m_outlineRight);
             SetOutlineTop(m_outlineTop);
             SetOutlineBottom(m_outlineBottom);
-            SetOutlineMainTex(m_outlineMainTex);
         }
 #endif
         #endregion
@@ -121,12 +118,6 @@ namespace RGuang.IEffect
             m_outlineBottom = UnityEngine.Mathf.Clamp(outlineBottom, 0.0f, 0.10f);
             RefreshOutlineScale();
         }
-        public virtual Texture GetOutlineMainTex() => m_outlineMainTex;
-        public virtual void SetOutlineMainTex(Texture outlineMainTex)
-        {
-            m_outlineMainTex = outlineMainTex;
-            RefreshOutlineMainTex();
-        }
         #endregion
 
         protected void SwitchMaterial2Default()
@@ -174,10 +165,7 @@ namespace RGuang.IEffect
         {
             if (m_outlineMat) m_outlineMat.SetColor(m_outlineColorID, GetOutlineColor());
         }
-        protected void RefreshOutlineMainTex()
-        {
-            if (m_outlineMat) m_outlineMat.SetTexture(m_outlineMainTexID, GetOutlineMainTex());
-        }
+
         #region Res Mgr
         protected void InstanceRes()
         {

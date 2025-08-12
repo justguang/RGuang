@@ -11,7 +11,6 @@ namespace RGuang.IEffect
     public class WaterController : MonoBehaviour
     {
         [Header("水特效的启用状态"), SerializeField] private bool m_enableWater = false;
-        [Header("水特效的贴图"), SerializeField] private Texture m_waterMainTex;
 
         [Header("水流速"), SerializeField] private float m_waterSpeed = 2.0f;
         [Header("水折射率"), SerializeField] private float m_waterRefraction = 0.50f;
@@ -28,8 +27,6 @@ namespace RGuang.IEffect
 
 
         #region Shader PropertyID
-        private int m_waterMainTexID = Shader.PropertyToID("_MainTex");
-
         private int m_waterSpeedID = Shader.PropertyToID("_WaterSpeed");
         private int m_waterRefractionID = Shader.PropertyToID("_Refraction");
         private int m_waterRefractedLightDensityID = Shader.PropertyToID("_RefractedLightDensity");
@@ -79,7 +76,6 @@ namespace RGuang.IEffect
         protected virtual void OnValidate()
         {
             SetEnableWater(m_enableWater);
-            SetWaterMainTex(m_waterMainTex);
             SetWaterSpeed(m_waterSpeed);
             SetWaterRefraction(m_waterRefraction);
             SetWaterRefractedLightDensity(m_waterRefractedLightDensity);
@@ -99,11 +95,6 @@ namespace RGuang.IEffect
         /// </summary>
         /// <returns></returns>
         public virtual bool GetEnableWater() => m_enableWater;
-        /// <summary>
-        /// 获取水特效的贴图
-        /// </summary>
-        /// <returns></returns>
-        public virtual Texture GetWaterMainTex() => m_waterMainTex;
         /// <summary>
         /// 获取水流速
         /// </summary>
@@ -167,15 +158,6 @@ namespace RGuang.IEffect
             {
                 SwitchMaterial2Default();
             }
-        }
-        /// <summary>
-        /// 设置水特效的贴图
-        /// </summary>
-        /// <param name="waterMainTex"></param>
-        public virtual void SetWaterMainTex(Texture waterMainTex)
-        {
-            m_waterMainTex = waterMainTex;
-            RefreshWaterMainTex();
         }
         /// <summary>
         /// 设置水流速
@@ -293,10 +275,6 @@ namespace RGuang.IEffect
         }
 
         #region 刷新水特效材质数据
-        protected void RefreshWaterMainTex()
-        {
-            if (m_waterMat) m_waterMat.SetTexture(m_waterMainTexID, GetWaterMainTex());
-        }
         protected void RefreshWaterSpeed()
         {
             if (m_waterMat) m_waterMat.SetFloat(m_waterSpeedID, GetWaterSpeed());
@@ -354,7 +332,6 @@ namespace RGuang.IEffect
             }
 
 
-            RefreshWaterMainTex();
             RefreshWaterSpeed();
             RefreshWaterRefraction();
             RefreshWaterRefractedLightDensity();

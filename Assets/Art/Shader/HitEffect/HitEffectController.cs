@@ -14,13 +14,11 @@ namespace RGuang.IEffect
     public class HitEffectController : MonoBehaviour
     {
         [Header("启用受击特效的状态"), SerializeField] private bool m_enableHitEfect = false;
-        [Header("受击贴图"), SerializeField] private Texture m_hitEffectMainTex;
         [Header("从当前效果缓动到目标效果的时长[秒]")]
         [SerializeField] private float m_duration = 0.150f;
         [Header("效果颜色")]
         [SerializeField] private Color m_color = Color.white;
 
-        private int m_hitEffectMainTexID = Shader.PropertyToID("_MainTex");
         private int m_hitEffectAmountID = Shader.PropertyToID("_HitEffectAmount");
         private int m_hitEffectColorID = Shader.PropertyToID("_HitEffectColor");
 
@@ -64,7 +62,6 @@ namespace RGuang.IEffect
             SetEnableHitEffect(m_enableHitEfect);
             SetHitEffecDuration(m_duration);
             SetColor(m_color);
-            SetHitEffectMainTex(m_hitEffectMainTex);
         }
 
         //protected virtual void Update()
@@ -146,12 +143,6 @@ namespace RGuang.IEffect
             m_color = newColor;
             RefreshHitEffectColor();
         }
-        public virtual Texture GetHitEffectMainTex() => m_hitEffectMainTex;
-        public virtual void SetHitEffectMainTex(Texture hitEffectMainTex)
-        {
-            m_hitEffectMainTex = hitEffectMainTex;
-            RefreshHitEffectMainTex();
-        }
         #endregion
 
 
@@ -189,11 +180,6 @@ namespace RGuang.IEffect
         {
             if (m_hitEffectMat) m_hitEffectMat.SetColor(m_hitEffectColorID, GetColor());
         }
-        protected void RefreshHitEffectMainTex()
-        {
-            if (m_hitEffectMat) m_hitEffectMat.SetTexture(m_hitEffectMainTexID, GetHitEffectMainTex());
-        }
-
         protected void OnLerpUpdate()
         {
             if (m_hitEffectMat) m_hitEffectMat.SetFloat(m_hitEffectAmountID, GetterLerpValue());
@@ -219,7 +205,6 @@ namespace RGuang.IEffect
                 m_defaultMat = m_render.material;
             }
 
-            RefreshHitEffectMainTex();
             RefreshHitEffectColor();
         }
         protected void DisposeRes()

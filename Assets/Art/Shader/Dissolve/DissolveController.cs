@@ -13,14 +13,12 @@ namespace RGuang.IEffect
     public class DissolveController : MonoBehaviour
     {
         [Header("启用溶解特效的状态"), SerializeField] private bool m_enableDissolve = false;
-        [Header("溶解贴图"), SerializeField] private Texture m_dissolveMainTex;
         [Header("溶解时长[秒]"), SerializeField] private float m_duration = 1.5f;
         [Header("溶解噪点"), SerializeField] private float m_dissolvePoint = 70.0f;
         [Header("单个溶解点大小"), SerializeField, Range(0.0f, 1.0f)] private float m_dissolveScale = 0.010f;
         [Header("溶解出的颜色"), SerializeField] private Color m_dissolveColor = Color.gray;
 
         #region Shader PropertyID
-        private int m_dissolveMainTexID = Shader.PropertyToID("_MainTex");
         //溶解进度【0~1】
         private int m_dissolveValueID = Shader.PropertyToID("_DissolveValue");
         //溶解噪点
@@ -73,7 +71,6 @@ namespace RGuang.IEffect
             SetDissolvePoint(m_dissolvePoint);
             SetDissolveScale(m_dissolveScale);
             SetDissolveColor(m_dissolveColor);
-            SetDissolveMainTex(m_dissolveMainTex);
         }
 
         //protected virtual void Update()
@@ -146,11 +143,6 @@ namespace RGuang.IEffect
         /// </summary>
         /// <returns></returns>
         public virtual float GetDissolveDuration() => m_duration;
-        /// <summary>
-        /// 获取溶解特效贴图
-        /// </summary>
-        /// <returns></returns>
-        public virtual Texture GetDissolveMainTex() => m_dissolveMainTex;
         #endregion
 
         #region Public Setter
@@ -198,11 +190,6 @@ namespace RGuang.IEffect
         /// </summary>
         /// <param name="newDissolveDuration">时长【0~max】</param>
         public virtual void SetDissolveDuration(float newDissolveDuration) => m_duration = UnityEngine.Mathf.Max(newDissolveDuration, 0);
-        public virtual void SetDissolveMainTex(Texture dissovleMainTex)
-        {
-            m_dissolveMainTex = dissovleMainTex;
-            RefreshDissolveMainTex();
-        }
         #endregion
         #endregion
 
@@ -249,10 +236,6 @@ namespace RGuang.IEffect
         {
             if (m_dissolveMat) m_dissolveMat.SetFloat(m_dissolveScaleID, GetDissolveScale());
         }
-        protected void RefreshDissolveMainTex()
-        {
-            if (m_dissolveMat) m_dissolveMat.SetTexture(m_dissolveMainTexID, GetDissolveMainTex());
-        }
         protected void ResetDissolveValue()
         {
             SetterLerpValue(1.0f);
@@ -295,7 +278,6 @@ namespace RGuang.IEffect
             RefreshDissolveColor();
             RefreshNoiseScale();
             RefreshDissolveScale();
-            RefreshDissolveMainTex();
         }
         #endregion
 

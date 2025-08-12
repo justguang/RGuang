@@ -10,13 +10,11 @@ namespace RGuang.IEffect
     public class FlagWaftController : MonoBehaviour
     {
         [Header("随风飘荡启用状态"), SerializeField] private bool m_enableFlagWaft = false;
-        [Header("飘荡效果的贴图"), SerializeField] private Texture m_flagWaftMainTex;
         [Header("风速"), SerializeField] private float m_windSpeed = 0.50f;
         [Header("风大小"), SerializeField] private float m_windScale = 0.50f;
         [Header("风向"), SerializeField] private Vector2 m_windDir = new Vector2(1.0f, 0.0f);
 
         #region Shader PropertyID
-        private int m_flagWaftMainTexID = Shader.PropertyToID("_MainTex");
         private int m_windSpeedID = Shader.PropertyToID("_WindSpeed");
         private int m_windScaleID = Shader.PropertyToID("_WindScale");
         private int m_windDirID = Shader.PropertyToID("_WindDirection");
@@ -58,7 +56,6 @@ namespace RGuang.IEffect
         protected virtual void OnValidate()
         {
             SetEnableFlagWaft(m_enableFlagWaft);
-            SetFlagWaftMainTex(m_flagWaftMainTex);
             SetWindSpeed(m_windSpeed);
             SetWindScale(m_windScale);
             SetWindDirection(m_windDir);
@@ -92,11 +89,6 @@ namespace RGuang.IEffect
         /// </summary>
         /// <returns></returns>
         public virtual bool GetEnableFlagWaft() => m_enableFlagWaft;
-        /// <summary>
-        /// 获取飘扬特效的贴图
-        /// </summary>
-        /// <returns></returns>
-        public virtual Texture GetFlagWaftMainTex() => m_flagWaftMainTex;
         /// <summary>
         /// 获取飘扬时的风速
         /// </summary>
@@ -132,15 +124,6 @@ namespace RGuang.IEffect
             }
         }
         /// <summary>
-        /// 设置飘扬特效的贴图
-        /// </summary>
-        /// <param name="flagWaftMainTex"></param>
-        public virtual void SetFlagWaftMainTex(Texture flagWaftMainTex)
-        {
-            m_flagWaftMainTex = flagWaftMainTex;
-            RefreshFlagWaftMainTex();
-        }
-        /// <summary>
         /// 设置飘扬时的风速
         /// </summary>
         /// <param name="windSpeed"></param>
@@ -170,10 +153,6 @@ namespace RGuang.IEffect
         #endregion
 
 
-        protected void RefreshFlagWaftMainTex()
-        {
-            if (m_flagWaftMat) m_flagWaftMat.SetTexture(m_flagWaftMainTexID, GetFlagWaftMainTex());
-        }
         protected void RefreshWindSpeed()
         {
             if (m_flagWaftMat) m_flagWaftMat.SetFloat(m_windSpeedID, GetWindSpeed());
@@ -238,7 +217,9 @@ namespace RGuang.IEffect
                 m_defaultMat = m_render.material;
             }
 
-
+            RefreshWindDirection();
+            RefreshWindScale();
+            RefreshWindSpeed();
         }
         protected void DisposeRes()
         {

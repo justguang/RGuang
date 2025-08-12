@@ -306,7 +306,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_enableHitEfect: 0
-  m_hitEffectMainTex: {fileID: 0}
   m_duration: 0.15
   m_color: {r: 1, g: 1, b: 1, a: 1}
   m_hitEffectMat: {fileID: 0}
@@ -379,8 +378,8 @@ Canvas:
   m_GameObject: {fileID: 384859802}
   m_Enabled: 1
   serializedVersion: 3
-  m_RenderMode: 0
-  m_Camera: {fileID: 0}
+  m_RenderMode: 1
+  m_Camera: {fileID: 1577790400}
   m_PlaneDistance: 100
   m_PixelPerfect: 0
   m_ReceivesEvents: 1
@@ -471,7 +470,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_enableDissolve: 0
-  m_dissolveMainTex: {fileID: 0}
   m_duration: 1.5
   m_dissolvePoint: 70
   m_dissolveScale: 0.01
@@ -644,7 +642,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_enableWater: 0
-  m_waterMainTex: {fileID: 0}
   m_waterSpeed: 2
   m_waterRefraction: 0.5
   m_waterRefractedLightDensity: 0.3
@@ -746,7 +743,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_enablePixel: 0
-  m_pixelMainTex: {fileID: 0}
   m_duration: 1
   m_pixelRows: 50
   m_pixelColumns: 50
@@ -964,7 +960,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_enableOutline: 0
-  m_outlineMainTex: {fileID: 0}
   m_outlineColor: {r: 1, g: 0, b: 0.13217449, a: 1}
   m_outlineLeft: 0.003
   m_outlineRight: 0.003
@@ -1024,7 +1019,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_enableFlagWaft: 1
-  m_flagWaftMainTex: {fileID: 0}
   m_windSpeed: 0.5
   m_windScale: 0.5
   m_windDir: {x: 1, y: 0}

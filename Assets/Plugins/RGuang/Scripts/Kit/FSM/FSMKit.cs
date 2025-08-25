@@ -5,8 +5,22 @@ namespace RGuang.Kit
 {
     public interface IState
     {
+        /// <summary>
+        /// 进入状态条件判断
+        /// </summary>
+        /// <returns>返回true表示进入状态，返回false表示不进入状态</returns>
         bool Condition();
+        /// <summary>
+        /// 进入状态【需要进入的条件判断】
+        /// </summary>
         void Enter();
+        /// <summary>
+        /// 重新进入状态【不需要进入的条件判断，区分Enter时数据的刷新】
+        /// </summary>
+        void ReEnter();
+        /// <summary>
+        /// 离开状态
+        /// </summary>
         void Exit();
         void OnGUI();
         void Update();
@@ -25,7 +39,7 @@ namespace RGuang.Kit
         /// key：T = 状态ID
         /// value：IState = 状态
         /// </summary>
-        protected Dictionary<T, IState> m_States = new Dictionary<T, IState>();
+        private Dictionary<T, IState> m_States = new Dictionary<T, IState>();
 
         /// <summary>
         /// 状态切换
@@ -33,6 +47,10 @@ namespace RGuang.Kit
         /// args2 = 切换后的状态ID
         /// </summary>
         private Action<T, T> m_OnStateChanged = (fromState, toState) => { };
+        /// <summary>
+        /// 记录所有状态
+        /// </summary>
+        private Stack<T> m_StateRecorder = new Stack<T>();
 
         /// <summary>
         /// 添加一个状态
@@ -65,30 +83,33 @@ namespace RGuang.Kit
         }
 
         /// <summary>
+        /// 所有状态记录
+        /// </summary>
+        public T[] StateRecorder => m_StateRecorder.ToArray();
+        /// <summary>
         /// 当前状态
         /// </summary>
-        public IState CurrentState => m_CurrentState;
-        private IState m_CurrentState;
-
+        public IState CurrentState { get; private set; }
         /// <summary>
         /// 当前状态ID
         /// </summary>
-        public T CurrentStateId => m_CurrentStateId;
-        private T m_CurrentStateId;
-
+        public T CurrentStateId { get; private set; }
+        /// <summary>
+        /// 从哪个状态ID切换过来的
+        /// </summary>
+        public T FromWhereStateId { get; private set; }
         /// <summary>
         /// 上一个状态ID
         /// </summary>
         public T PreviousStateId { get; private set; }
-
         /// <summary>
         /// 当前状态经过的帧数
         /// </summary>
-        public long FrameCountOfCurrentState = 1;
+        public long FrameCountOfCurrentState { get; private set; }
         /// <summary>
         /// 当前状态经过的秒数
         /// </summary>
-        public float SecondsOfCurrentState = 0.0f;
+        public float SecondsOfCurrentState { get; private set; }
 
         /// <summary>
         /// 启动状态
@@ -99,9 +120,10 @@ namespace RGuang.Kit
         {
             if (m_States.TryGetValue(stateID, out var state))
             {
+                m_StateRecorder.Push(stateID);
                 PreviousStateId = stateID;
-                m_CurrentState = state;
-                m_CurrentStateId = stateID;
+                CurrentState = state;
+                CurrentStateId = stateID;
                 FrameCountOfCurrentState = 1;
                 SecondsOfCurrentState = 0.0f;
                 state.Enter();
@@ -109,25 +131,35 @@ namespace RGuang.Kit
         }
         /// <summary>
         /// 状态切换到目标状态
-        /// ps：如果当前状态等于目标状态 || 不存在的目标状态ID || 当前状态==null || 目标状态的Condition返回false，则不做任何操作
+        /// ps：如果 不存在的目标状态ID || 当前状态==null || 目标状态的Condition返回false，则不做任何操作
+        /// ps：如果 当前状态==目标状态，则调用当前状态的ReEnter方法
         /// </summary>
         /// <param name="targetID">从当前状态要切换的目标状态ID</param>
         public void ChangeState(T targetID)
         {
-            if (targetID.Equals(CurrentStateId)) return;
+            if (CurrentState == null) return;
 
             if (m_States.TryGetValue(targetID, out var state))
             {
-                if (m_CurrentState != null && state.Condition())
+                m_StateRecorder.Push(targetID);
+                PreviousStateId = CurrentStateId;
+
+                if (targetID.Equals(CurrentStateId))
                 {
-                    m_CurrentState.Exit();
-                    PreviousStateId = m_CurrentStateId;
-                    m_CurrentState = state;
-                    m_CurrentStateId = targetID;
-                    m_OnStateChanged?.Invoke(PreviousStateId, m_CurrentStateId);
+                    CurrentState.ReEnter();
+                    return;
+                }
+
+                if (state.Condition())
+                {
+                    CurrentState.Exit();
+                    FromWhereStateId = CurrentStateId;
+                    CurrentStateId = targetID;
+                    CurrentState = state;
+                    m_OnStateChanged?.Invoke(PreviousStateId, CurrentStateId);
                     FrameCountOfCurrentState = 1;
                     SecondsOfCurrentState = 0.0f;
-                    m_CurrentState.Enter();
+                    CurrentState.Enter();
                 }
             }
         }
@@ -147,25 +179,26 @@ namespace RGuang.Kit
 
         public void OnGUI()
         {
-            m_CurrentState?.OnGUI();
+            CurrentState?.OnGUI();
         }
         public void Update()
         {
-            m_CurrentState?.Update();
+            CurrentState?.Update();
             FrameCountOfCurrentState++;
             SecondsOfCurrentState += UnityEngine.Time.deltaTime;
         }
 
         public void FixedUpdate()
         {
-            m_CurrentState?.FixedUpdate();
+            CurrentState?.FixedUpdate();
         }
 
         public void Clear()
         {
-            m_CurrentState = null;
-            m_CurrentStateId = default;
+            CurrentState = null;
+            CurrentStateId = default;
             m_States.Clear();
+            m_StateRecorder.Clear();
             m_OnStateChanged = (fromState, toState) => { };
         }
 
@@ -191,6 +224,7 @@ namespace RGuang.Kit
         #region Interface IState Implement
         bool IState.Condition() => OnCondition();
         void IState.Enter() => OnEnter();
+        void IState.ReEnter() => OnReEnter();
         void IState.Exit() => OnExit();
         void IState.OnGUI() => OnGUI();
         void IState.Update() => OnUpdate();
@@ -199,6 +233,7 @@ namespace RGuang.Kit
 
         protected virtual bool OnCondition() => true;
         protected virtual void OnEnter() { }
+        protected virtual void OnReEnter() { }
         protected virtual void OnExit() { }
         protected virtual void OnGUI() { }
         protected virtual void OnUpdate() { }
@@ -214,6 +249,7 @@ namespace RGuang.Kit
     {
         private Func<bool> m_onCondition;
         private Action m_OnEnter;
+        private Action m_OnReEnter;
         private Action m_OnExit;
         private Action m_OnGUI;
         private Action m_OnUpdate;
@@ -222,6 +258,7 @@ namespace RGuang.Kit
         public CustomState() { }
         public CustomState(Func<bool> onCondition,
                             Action onEnter,
+                            Action onReEnter,
                             Action onExit,
                             Action onGUI,
                             Action onUpdate,
@@ -229,6 +266,7 @@ namespace RGuang.Kit
         {
             m_onCondition += onCondition;
             m_OnEnter += onEnter;
+            m_OnReEnter += onReEnter;
             m_OnExit += onExit;
             m_OnGUI += onGUI;
             m_OnUpdate += onUpdate;
@@ -245,6 +283,11 @@ namespace RGuang.Kit
         public CustomState SetCallbackOnEnter(Action onEnterCallback)
         {
             m_OnEnter += onEnterCallback;
+            return this;
+        }
+        public CustomState SetCallbackOnReEnter(Action onReEnterCallback)
+        {
+            m_OnReEnter += onReEnterCallback;
             return this;
         }
         public CustomState SetCallbackOnExit(Action onExitCallback)
@@ -275,6 +318,11 @@ namespace RGuang.Kit
         public CustomState UnSetCallbackOnEnter(Action onEnterCallback)
         {
             m_OnEnter -= onEnterCallback;
+            return this;
+        }
+        public CustomState UnSetCallbackOnReEnter(Action onReEnterCallback)
+        {
+            m_OnReEnter -= onReEnterCallback;
             return this;
         }
         public CustomState UnSetCallbackOnExit(Action onExitCallback)
@@ -309,6 +357,11 @@ namespace RGuang.Kit
         public void Enter()
         {
             m_OnEnter?.Invoke();
+        }
+
+        public void ReEnter()
+        {
+            m_OnReEnter?.Invoke();
         }
 
         public void Exit()

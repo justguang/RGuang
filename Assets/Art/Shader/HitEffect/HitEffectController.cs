@@ -64,24 +64,24 @@ namespace RGuang.IEffect
             SetColor(m_color);
         }
 
-        //protected virtual void Update()
-        //{
-        //    if (Input.GetKeyUp(KeyCode.A))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] hitEffectController Test => update:【KeyCode.A】");
-        //        PlayHitEffect(null);
-        //    }
-        //    else if (Input.GetKeyUp(KeyCode.S))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] hitEffectController Test => update:【KeyCode.S】");
-        //        PlayUnHitEffect(null);
-        //    }
-        //    else if (Input.GetKeyUp(KeyCode.D))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] hitEffectController Test => update:【KeyCode.D】");
-        //        PlayHitEffect(() => PlayUnHitEffect(() => SetEnableHitEffect(false)));
-        //    }
-        //}
+        protected virtual void Update()
+        {
+            if (Input.GetKeyUp(KeyCode.A))
+            {
+                Debug.Log($"[{this.gameObject}] hitEffectController Test => update:【KeyCode.A】");
+                PlayHitEffect(null);
+            }
+            else if (Input.GetKeyUp(KeyCode.S))
+            {
+                Debug.Log($"[{this.gameObject}] hitEffectController Test => update:【KeyCode.S】");
+                PlayUnHitEffect(null);
+            }
+            else if (Input.GetKeyUp(KeyCode.D))
+            {
+                Debug.Log($"[{this.gameObject}] hitEffectController Test => update:【KeyCode.D】");
+                PlayHitEffect(() => PlayUnHitEffect(() => SetEnableHitEffect(false)));
+            }
+        }
 #endif
         #endregion
 

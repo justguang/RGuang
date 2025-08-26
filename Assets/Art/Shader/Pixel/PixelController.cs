@@ -63,25 +63,25 @@ namespace RGuang.IEffect
             SetPixelRows(m_pixelRows);
             SetPixelColumns(m_pixelColumns);
         }
-        //protected virtual void Update()
-        //{
-        //    if (Input.GetKeyUp(KeyCode.A))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] pixelController Test => update:【KeyCode.A】");
-        //        SetEnablePixel(!m_enablePixel);
-        //    }
-        //    else if (Input.GetKeyUp(KeyCode.S))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] pixelController Test => update:【KeyCode.S】");
-        //        PlayPixel(null);
-        //    }
-        //    else if (Input.GetKeyUp(KeyCode.D))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] pixelController Test => update:【KeyCode.D】");
-        //        PlayPixel(() => SetEnablePixel(false));
-        //    }
+        protected virtual void Update()
+        {
+            if (Input.GetKeyUp(KeyCode.A))
+            {
+                Debug.Log($"[{this.gameObject}] pixelController Test => update:【KeyCode.A】");
+                SetEnablePixel(!m_enablePixel);
+            }
+            else if (Input.GetKeyUp(KeyCode.S))
+            {
+                Debug.Log($"[{this.gameObject}] pixelController Test => update:【KeyCode.S】");
+                PlayPixel(null);
+            }
+            else if (Input.GetKeyUp(KeyCode.D))
+            {
+                Debug.Log($"[{this.gameObject}] pixelController Test => update:【KeyCode.D】");
+                PlayPixel(() => SetEnablePixel(false));
+            }
 
-        //}
+        }
 #endif
         #endregion
 

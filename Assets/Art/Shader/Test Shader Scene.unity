@@ -139,7 +139,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!108 &275967567
 Light:
   m_ObjectHideFlags: 0
@@ -328,7 +328,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_enableHitEfect: 0
   m_duration: 0.15
-  m_color: {r: 1, g: 1, b: 1, a: 1}
+  m_color: {r: 1, g: 0, b: 0, a: 1}
   m_hitEffectMat: {fileID: 0}
   m_defaultMat: {fileID: 0}
 --- !u!1 &384859802
@@ -765,8 +765,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_enablePixel: 0
   m_duration: 1
-  m_pixelRows: 50
-  m_pixelColumns: 50
+  m_pixelRows: 20
+  m_pixelColumns: 30
   m_pixelMat: {fileID: 0}
   m_defaultMat: {fileID: 0}
 --- !u!114 &1526523058

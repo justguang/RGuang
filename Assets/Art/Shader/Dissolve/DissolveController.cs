@@ -73,24 +73,24 @@ namespace RGuang.IEffect
             SetDissolveColor(m_dissolveColor);
         }
 
-        //protected virtual void Update()
-        //{
-        //    if (Input.GetKeyUp(KeyCode.A))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] dissolveController Test => update:【KeyCode.A】");
-        //        PlayDissolve(null);
-        //    }
-        //    else if (Input.GetKeyUp(KeyCode.S))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] dissolveController Test => update:【KeyCode.S】");
-        //        PlayUnDissolve(null);
-        //    }
-        //    else if (Input.GetKeyUp(KeyCode.D))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] dissolveController Test => update:【KeyCode.D】");
-        //        PlayDissolve(() => PlayUnDissolve(() => SetEnableDissolve(false)));
-        //    }
-        //}
+        protected virtual void Update()
+        {
+            if (Input.GetKeyUp(KeyCode.A))
+            {
+                Debug.Log($"[{this.gameObject}] dissolveController Test => update:【KeyCode.A】");
+                PlayDissolve(null);
+            }
+            else if (Input.GetKeyUp(KeyCode.S))
+            {
+                Debug.Log($"[{this.gameObject}] dissolveController Test => update:【KeyCode.S】");
+                PlayUnDissolve(null);
+            }
+            else if (Input.GetKeyUp(KeyCode.D))
+            {
+                Debug.Log($"[{this.gameObject}] dissolveController Test => update:【KeyCode.D】");
+                PlayDissolve(() => PlayUnDissolve(() => SetEnableDissolve(false)));
+            }
+        }
 #endif
         #endregion
 

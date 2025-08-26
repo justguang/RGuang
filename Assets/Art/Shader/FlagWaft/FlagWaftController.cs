@@ -60,23 +60,23 @@ namespace RGuang.IEffect
             SetWindScale(m_windScale);
             SetWindDirection(m_windDir);
         }
-        //protected virtual void Update()
-        //{
-        //    if (Input.GetKeyUp(KeyCode.A))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] flagWaftController Test => update:【KeyCode.A】");
-        //        SetEnableFlagWaft(!m_enableFlagWaft);
-        //    }
-        //    else if (Input.GetKeyUp(KeyCode.S))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] flagWaftController Test => update:【KeyCode.S】");
-        //    }
-        //    else if (Input.GetKeyUp(KeyCode.D))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] flagWaftController Test => update:【KeyCode.D】");
-        //    }
+        protected virtual void Update()
+        {
+            if (Input.GetKeyUp(KeyCode.A))
+            {
+                Debug.Log($"[{this.gameObject}] flagWaftController Test => update:【KeyCode.A】");
+                SetEnableFlagWaft(!m_enableFlagWaft);
+            }
+            else if (Input.GetKeyUp(KeyCode.S))
+            {
+                Debug.Log($"[{this.gameObject}] flagWaftController Test => update:【KeyCode.S】");
+            }
+            else if (Input.GetKeyUp(KeyCode.D))
+            {
+                Debug.Log($"[{this.gameObject}] flagWaftController Test => update:【KeyCode.D】");
+            }
 
-        //}
+        }
 #endif
 
         #endregion

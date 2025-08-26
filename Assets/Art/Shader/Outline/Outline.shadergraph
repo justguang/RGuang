@@ -668,6 +668,9 @@
     },
     "m_ActiveTargets": [
         {
+            "m_Id": "75e85271c6fe403fac3d924a98c336e6"
+        },
+        {
             "m_Id": "314cc92d4a7c4d4fb0e72ecf38dbdd49"
         }
     ]
@@ -1240,7 +1243,7 @@
     "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalTarget",
     "m_ObjectId": "314cc92d4a7c4d4fb0e72ecf38dbdd49",
     "m_ActiveSubTarget": {
-        "m_Id": "73cfc668cac34064869e012f88cf23d9"
+        "m_Id": "3aef679390cc443bb53e76795aa2ea58"
     },
     "m_AllowMaterialOverride": false,
     "m_SurfaceType": 0,
@@ -1249,7 +1252,7 @@
     "m_AlphaMode": 0,
     "m_RenderFace": 2,
     "m_AlphaClip": false,
-    "m_CastShadows": true,
+    "m_CastShadows": false,
     "m_ReceiveShadows": true,
     "m_CustomEditorGUI": "",
     "m_SupportVFX": false
@@ -1461,6 +1464,12 @@
 
 {
     "m_SGVersion": 0,
+    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalSpriteUnlitSubTarget",
+    "m_ObjectId": "3aef679390cc443bb53e76795aa2ea58"
+}
+
+{
+    "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.SampleTexture2DNode",
     "m_ObjectId": "3dc487c8b8a943319800589407b28b53",
     "m_Group": {
@@ -1615,6 +1624,12 @@
         "x": 0.0,
         "y": 0.0
     }
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.Rendering.BuiltIn.ShaderGraph.BuiltInUnlitSubTarget",
+    "m_ObjectId": "4355613fa1b6487b89c458b29bd6d59f"
 }
 
 {
@@ -2113,12 +2128,6 @@
 
 {
     "m_SGVersion": 0,
-    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalSpriteUnlitSubTarget",
-    "m_ObjectId": "73cfc668cac34064869e012f88cf23d9"
-}
-
-{
-    "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.ClampNode",
     "m_ObjectId": "740b4ddc2d8a4bd091a0dde28b6ddc9b",
     "m_Group": {
@@ -2158,6 +2167,23 @@
     "m_CustomColors": {
         "m_SerializableColors": []
     }
+}
+
+{
+    "m_SGVersion": 2,
+    "m_Type": "UnityEditor.Rendering.BuiltIn.ShaderGraph.BuiltInTarget",
+    "m_ObjectId": "75e85271c6fe403fac3d924a98c336e6",
+    "m_ActiveSubTarget": {
+        "m_Id": "4355613fa1b6487b89c458b29bd6d59f"
+    },
+    "m_AllowMaterialOverride": false,
+    "m_SurfaceType": 1,
+    "m_ZWriteControl": 0,
+    "m_ZTestMode": 4,
+    "m_AlphaMode": 0,
+    "m_RenderFace": 2,
+    "m_AlphaClip": false,
+    "m_CustomEditorGUI": ""
 }
 
 {

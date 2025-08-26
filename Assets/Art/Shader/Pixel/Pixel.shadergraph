@@ -268,6 +268,9 @@
     },
     "m_ActiveTargets": [
         {
+            "m_Id": "4eac70f956554a26b9f9e4287a721ebb"
+        },
+        {
             "m_Id": "4c0fcd5365af439b804a6b438e8137d7"
         }
     ]
@@ -803,7 +806,7 @@
     "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalTarget",
     "m_ObjectId": "4c0fcd5365af439b804a6b438e8137d7",
     "m_ActiveSubTarget": {
-        "m_Id": "7070205fecce4f37acb02c4871808fc8"
+        "m_Id": "da84bb762df64987a768ceb482927908"
     },
     "m_AllowMaterialOverride": false,
     "m_SurfaceType": 0,
@@ -812,10 +815,27 @@
     "m_AlphaMode": 0,
     "m_RenderFace": 2,
     "m_AlphaClip": false,
-    "m_CastShadows": true,
+    "m_CastShadows": false,
     "m_ReceiveShadows": true,
     "m_CustomEditorGUI": "",
     "m_SupportVFX": false
+}
+
+{
+    "m_SGVersion": 2,
+    "m_Type": "UnityEditor.Rendering.BuiltIn.ShaderGraph.BuiltInTarget",
+    "m_ObjectId": "4eac70f956554a26b9f9e4287a721ebb",
+    "m_ActiveSubTarget": {
+        "m_Id": "b4ceea5422b24cb4b4e3b9639b750dc8"
+    },
+    "m_AllowMaterialOverride": false,
+    "m_SurfaceType": 1,
+    "m_ZWriteControl": 0,
+    "m_ZTestMode": 4,
+    "m_AlphaMode": 0,
+    "m_RenderFace": 2,
+    "m_AlphaClip": false,
+    "m_CustomEditorGUI": ""
 }
 
 {
@@ -978,12 +998,6 @@
         "e32": 0.0,
         "e33": 1.0
     }
-}
-
-{
-    "m_SGVersion": 0,
-    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalSpriteUnlitSubTarget",
-    "m_ObjectId": "7070205fecce4f37acb02c4871808fc8"
 }
 
 {
@@ -1322,6 +1336,12 @@
 
 {
     "m_SGVersion": 0,
+    "m_Type": "UnityEditor.Rendering.BuiltIn.ShaderGraph.BuiltInUnlitSubTarget",
+    "m_ObjectId": "b4ceea5422b24cb4b4e3b9639b750dc8"
+}
+
+{
+    "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
     "m_ObjectId": "bc08b1017a2f4211b9c9bc3d0a524e28",
     "m_Id": 0,
@@ -1368,6 +1388,12 @@
     "m_Property": {
         "m_Id": "22aefa311e864a5d9504462bef965339"
     }
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalSpriteUnlitSubTarget",
+    "m_ObjectId": "da84bb762df64987a768ceb482927908"
 }
 
 {

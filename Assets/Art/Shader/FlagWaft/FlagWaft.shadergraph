@@ -407,6 +407,9 @@
     },
     "m_ActiveTargets": [
         {
+            "m_Id": "bce317e0e6c444e8ab7c866bb469d645"
+        },
+        {
             "m_Id": "0fef3117d06547e99089ee8b09c4fe08"
         }
     ]
@@ -536,7 +539,7 @@
     "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalTarget",
     "m_ObjectId": "0fef3117d06547e99089ee8b09c4fe08",
     "m_ActiveSubTarget": {
-        "m_Id": "7a21307280cf4a978feab00b2f1bb176"
+        "m_Id": "bb81ee1d4a2545d2b78773162130b54d"
     },
     "m_AllowMaterialOverride": false,
     "m_SurfaceType": 0,
@@ -545,7 +548,7 @@
     "m_AlphaMode": 0,
     "m_RenderFace": 2,
     "m_AlphaClip": false,
-    "m_CastShadows": true,
+    "m_CastShadows": false,
     "m_ReceiveShadows": true,
     "m_CustomEditorGUI": "",
     "m_SupportVFX": false
@@ -894,6 +897,12 @@
         "x": 0.0,
         "y": 10.0
     }
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.Rendering.BuiltIn.ShaderGraph.BuiltInUnlitSubTarget",
+    "m_ObjectId": "4cc26aa289f845048454237cba28cba3"
 }
 
 {
@@ -1317,12 +1326,6 @@
     },
     "m_Labels": [],
     "m_Channel": 0
-}
-
-{
-    "m_SGVersion": 0,
-    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalSpriteUnlitSubTarget",
-    "m_ObjectId": "7a21307280cf4a978feab00b2f1bb176"
 }
 
 {
@@ -1955,6 +1958,12 @@
 
 {
     "m_SGVersion": 0,
+    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalSpriteUnlitSubTarget",
+    "m_ObjectId": "bb81ee1d4a2545d2b78773162130b54d"
+}
+
+{
+    "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
     "m_ObjectId": "bbd967fc632b41959be886c9ed770bd2",
     "m_Id": 7,
@@ -1966,6 +1975,23 @@
     "m_Value": 0.0,
     "m_DefaultValue": 0.0,
     "m_Labels": []
+}
+
+{
+    "m_SGVersion": 2,
+    "m_Type": "UnityEditor.Rendering.BuiltIn.ShaderGraph.BuiltInTarget",
+    "m_ObjectId": "bce317e0e6c444e8ab7c866bb469d645",
+    "m_ActiveSubTarget": {
+        "m_Id": "4cc26aa289f845048454237cba28cba3"
+    },
+    "m_AllowMaterialOverride": false,
+    "m_SurfaceType": 1,
+    "m_ZWriteControl": 0,
+    "m_ZTestMode": 4,
+    "m_AlphaMode": 0,
+    "m_RenderFace": 2,
+    "m_AlphaClip": false,
+    "m_CustomEditorGUI": ""
 }
 
 {

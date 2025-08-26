@@ -1,5 +1,5 @@
 /****************************************************************************
- * Copyright (c) 2016 ~ 2024 liangxiegame UNDER MIT LICENSE
+ * Copyright (c) 2016 ~ 2025 liangxiegame UNDER MIT LICENSE
  *
  * https://qframework.cn
  * https://github.com/liangxiegame/QFramework
@@ -8,49 +8,44 @@
 
 using System;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace QFramework
 {
-    public class AudioPlayer : IPoolable, IPoolType,IAudioKitOnFinish
+    public class AudioPlayer : IPoolable, IPoolType, IAudioKitOnFinish, IAudioKitOnRelease
     {
         private IAudioLoader mLoader;
-        private AudioSource mAudioSource;
+        private AudioSourceController mAudioSourceController;
+        private GameObject mGameObject;
+
         private string mName;
         public BindableProperty<float> Volume { get; set; }
 
         public string GetName => mName;
-
         private AudioClip mAudioClip;
-        private TimeItem mTimeItem;
 
         private Action mOnStart = null;
         private Action mOnFinish = null;
+        private Action mOnRelease = null;
 
         private bool mIsPause = false;
-        private float mLeftDelayTime = -1;
         private float mVolumeScale = 1.0f;
         private float mVolume;
+        private float mPitch = 1;
 
-        public AudioSource AudioSource => mAudioSource;
-        
+
         internal static AudioPlayer Allocate(BindableProperty<float> volume)
         {
-            var player =  SafeObjectPool<AudioPlayer>.Instance.Allocate();
+            var player = SafeObjectPool<AudioPlayer>.Instance.Allocate();
             player.Volume = volume;
-            player.OnAllocate();
+            player.mOnStart = null;
+            player.mOnFinish = null;
+            player.mVolume = 1.0f;
+            player.mVolumeScale = 1.0f;
+            player.mPitch = 1.0f;
+            player.Volume.RegisterWithInitValue(player.SetVolume);
             return player;
         }
-
-        public void OnAllocate()
-        {
-            mOnStart = null;
-            mOnFinish = null;
-            mVolume = 1.0f;
-            mVolumeScale = 1.0f;
-            Volume.RegisterWithInitValue(SetVolume);
-        }
-
+        
         public AudioPlayer OnStart(Action onStart)
         {
             if (onStart == null) return this;
@@ -69,7 +64,7 @@ namespace QFramework
         void IAudioKitOnFinish.OnFinish(Action onFinish)
         {
             if (onFinish == null) return;
-            
+
             if (mOnFinish == null)
             {
                 mOnFinish = onFinish;
@@ -79,11 +74,22 @@ namespace QFramework
                 mOnFinish += onFinish;
             }
         }
-            
         
         public bool UsedCache { get; set; } = true;
         public bool IsRecycled { get; set; } = false;
         public bool IsLoop { get; set; }
+
+        void AllocateAudioSourceController(GameObject root, string name)
+        {
+            if (mAudioSourceController == null)
+            {
+                mAudioSourceController = AudioSourceController.Allocate(root,name);
+            }
+            else
+            {
+                mAudioSourceController.Update(root, name);
+            }
+        }
 
         public void SetAudioExt(GameObject root, AudioClip clip, string name, bool loop)
         {
@@ -92,10 +98,7 @@ namespace QFramework
                 return;
             }
 
-            if (mAudioSource == null)
-            {
-                mAudioSource = root.AddComponent<AudioSource>();
-            }
+            AllocateAudioSourceController(root, name);
 
             CleanResources();
 
@@ -118,10 +121,7 @@ namespace QFramework
                 return this;
             }
 
-            if (mAudioSource == null)
-            {
-                mAudioSource = root.AddComponent<AudioSource>();
-            }
+            AllocateAudioSourceController(root, name);
 
             //防止卸载后立马加载的情况
             var preLoader = mLoader;
@@ -161,19 +161,11 @@ namespace QFramework
             {
                 return;
             }
-
-            mLeftDelayTime = -1;
-            //暂停
-            if (mTimeItem != null)
-            {
-                mLeftDelayTime = mTimeItem.SortScore - Timer.Instance.CurrentScaleTime;
-                mTimeItem.Cancel();
-                mTimeItem = null;
-            }
+            
 
             mIsPause = true;
 
-            mAudioSource.Pause();
+            mAudioSourceController.Pause();
         }
 
         public void Resume()
@@ -182,15 +174,29 @@ namespace QFramework
             {
                 return;
             }
-
-            if (mLeftDelayTime >= 0)
-            {
-                mTimeItem = Timer.Instance.Post2Scale(OnResumeTimeTick, mLeftDelayTime);
-            }
+            
 
             mIsPause = false;
 
-            mAudioSource.Play();
+            mOnStart?.Invoke();
+            mOnStart = null;
+            
+            mAudioSourceController.Play(OnSoundPlayFinish);
+        }
+
+        public AudioPlayer Pitch(float pitch)
+        {
+            mPitch = pitch;
+            UpdatePitch();
+            return this;
+        }
+
+        void UpdatePitch()
+        {
+            if (mAudioSourceController != null)
+            {
+                mAudioSourceController.SetPitch(mPitch);
+            }
         }
 
         public AudioPlayer VolumeScale(float volumeScale)
@@ -199,6 +205,7 @@ namespace QFramework
             UpdateVolume();
             return this;
         }
+
         void SetVolume(float volume)
         {
             mVolume = volume;
@@ -207,9 +214,9 @@ namespace QFramework
 
         void UpdateVolume()
         {
-            if (mAudioSource)
+            if (mAudioSourceController != null)
             {
-                mAudioSource.volume = mVolume * mVolumeScale;
+                mAudioSourceController.SetVolume(mVolume * mVolumeScale);
             }
         }
 
@@ -235,53 +242,45 @@ namespace QFramework
 
         private void PlayAudioClip()
         {
-            if (mAudioSource == null || mAudioClip == null)
+            if (mAudioSourceController == null || mAudioSourceController.AudioSourceIsNull() || mAudioClip == null)
             {
                 Release();
                 return;
             }
 
-            mAudioSource.clip = mAudioClip;
-            mAudioSource.loop = IsLoop;
+            mAudioSourceController.SetClip(mAudioClip);
+            mAudioSourceController.SetLoop(IsLoop);
             UpdateVolume();
+            UpdatePitch();
 
-            int loopCount = 1;
-            if (IsLoop)
+            if (mIsPause)
             {
-                loopCount = -1;
+                return;
             }
-
-            mTimeItem = Timer.Instance.Post2Scale(OnSoundPlayFinish, mAudioClip.length, loopCount);
-
+            
             mOnStart?.Invoke();
             mOnStart = null;
 
-            mAudioSource.Play();
+            mAudioSourceController.Play(OnSoundPlayFinish);
         }
+        
+        
 
-        private void OnResumeTimeTick(int repeatCount)
+        private void OnSoundPlayFinish()
         {
-            OnSoundPlayFinish(repeatCount);
-
-            if (IsLoop)
-            {
-                mTimeItem = Timer.Instance.Post2Scale(OnSoundPlayFinish, mAudioClip.length, -1);
-            }
-        }
-
-        private void OnSoundPlayFinish(int count)
-        {
-            mOnFinish?.Invoke();
-            mOnFinish = null;
-
             if (!IsLoop)
             {
+                mOnFinish?.Invoke();
+                mOnFinish = null;
                 Release();
             }
         }
 
         private void Release()
         {
+            mOnRelease?.Invoke();
+            mOnRelease = null;
+
             CleanResources();
 
             if (UsedCache)
@@ -295,21 +294,14 @@ namespace QFramework
             mName = null;
 
             mIsPause = false;
-
-            mLeftDelayTime = -1;
             
-            if (mTimeItem != null)
-            {
-                mTimeItem.Cancel();
-                mTimeItem = null;
-            }
 
-            if (mAudioSource)
+            if (mAudioSourceController != null && !mAudioSourceController.AudioSourceIsNull())
             {
-                if (mAudioSource.clip == mAudioClip)
+                if (mAudioSourceController.Clip == mAudioClip)
                 {
-                    mAudioSource.Stop();
-                    mAudioSource.clip = null;
+                    mAudioSourceController.Stop();
+                    mAudioSourceController.SetClip(null);
                 }
             }
 
@@ -322,14 +314,12 @@ namespace QFramework
                 mLoader = null;
             }
         }
-        
-        
 
         public void OnRecycled()
         {
             Volume?.UnRegister(SetVolume);
             Volume = null;
-            
+
             CleanResources();
         }
 
@@ -337,11 +327,23 @@ namespace QFramework
         {
             if (!SafeObjectPool<AudioPlayer>.Instance.Recycle(this))
             {
-                if (mAudioSource != null)
+                if (mAudioSourceController != null && !mAudioSourceController.AudioSourceIsNull())
                 {
-                    Object.Destroy(mAudioSource);
-                    mAudioSource = null;
+                    mAudioSourceController.Recycle2Cache();
+                    mAudioSourceController = null;
                 }
+            }
+        }
+
+        void IAudioKitOnRelease.OnRelease(Action onRelease)
+        {
+            if (mOnRelease == null)
+            {
+                mOnRelease = onRelease;
+            }
+            else
+            {
+                mOnRelease += onRelease;
             }
         }
     }

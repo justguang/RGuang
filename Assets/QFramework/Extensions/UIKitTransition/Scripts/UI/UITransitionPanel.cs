@@ -5,46 +5,46 @@
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
+using QFramework;
 using UnityEngine;
 using UnityEngine.UI;
-using QFramework;
 
 namespace QFramework
 {
-	public class UITransitionPanelData : UIPanelData
-	{
-		public UITransition Transition;
-	}
-	
-	public partial class UITransitionPanel : UIPanel
-	{
-		public Image Image;
+    public class UITransitionPanelData : UIPanelData
+    {
+        public UITransition Transition;
+    }
 
-		protected override void OnInit(IUIData uiData = null)
-		{
-			mData = uiData as UITransitionPanelData ?? new UITransitionPanelData();
-			//please add init code here
+    public partial class UITransitionPanel : UIPanel
+    {
+        public Image Image;
 
-			Image = GetComponent<Image>();
+        protected override void OnInit(IUIData uiData = null)
+        {
+            mData = uiData as UITransitionPanelData ?? new UITransitionPanelData();
+            //please add init code here
 
-			mData.Transition.OutCompleted = CloseSelf;
+            Image = GetComponent<Image>();
 
-			mData.Transition.Do(this);
-			
-		}
+            mData.Transition.OutCompleted = CloseSelf;
 
-		protected override void ProcessMsg (int eventId,QMsg msg)
-		{
-			throw new System.NotImplementedException ();
-		}
+            mData.Transition.Do(this);
 
-		protected override void OnClose()
-		{
-		}
+        }
 
-		void ShowLog(string content)
-		{
-			Debug.Log("[ UITransitionPanel:]" + content);
-		}
-	}
+        //protected override void ProcessMsg (int eventId,QMsg msg)
+        //{
+        //	throw new System.NotImplementedException ();
+        //}
+
+        protected override void OnClose()
+        {
+        }
+
+        private void ShowLog(string content)
+        {
+            Debug.Log("[ UITransitionPanel:]" + content);
+        }
+    }
 }

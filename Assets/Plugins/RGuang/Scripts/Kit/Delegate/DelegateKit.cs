@@ -5,52 +5,33 @@ namespace RGuang.Kit
 {
     public static class DelegateKit
     {
-        /// <summary>
-        /// 添加一项【可重复添加相同项】
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <param name="handlers"></param>
-        /// <param name="addHandler"></param>
-        public static void AddHandler<T>(ref T handlers, T addHandler, Action<string> errorCallback = null) where T : Delegate
-        {
-            try
-            {
-                handlers = (T)Delegate.Combine(handlers, addHandler);
-            }
-            catch (Exception e)
-            {
-                errorCallback?.Invoke(e.Message);
-            }
-        }
 
         /// <summary>
         /// 添加一项【唯一，避免重复添加】
         /// </summary>
         /// <typeparam name="T"></typeparam>
-        /// <param name="handlers"></param>
-        /// <param name="addHandler"></param>
-        /// <param name="addError"></param>
-        public static void AddHandlerIfNotExists<T>(ref T handlers, T addHandler, Action<string> addError = null) where T : Delegate
+        public static T AddHandlerIfNotExists<T>(T source, T addHandler, Action<string> addError = null) where T : Delegate
         {
+            T result = source;
             if (addHandler == null)
             {
                 addError?.Invoke($"添加错误，要添加项为空：{typeof(T)}");
 
-                return;
+                return result;
             }
 
-            if (handlers == null)
+            if (source == null)
             {
-                handlers = addHandler;
-                return;
+                source = addHandler;
+                return result;
             }
 
-            var arr = handlers.GetInvocationList();
+            var arr = source.GetInvocationList();
             if (!arr.Contains(addHandler))
             {
                 try
                 {
-                    handlers = (T)Delegate.Combine(handlers, addHandler);
+                    result = (T)Delegate.Combine(source, addHandler);
                 }
                 catch (Exception e)
                 {
@@ -61,33 +42,35 @@ namespace RGuang.Kit
             {
                 addError?.Invoke($"重复添加[{addHandler}]");
             }
+
+            return result;
         }
 
         /// <summary>
         /// 移除一项
         /// </summary>
         /// <typeparam name="T"></typeparam>
-        /// <param name="handlers"></param>
-        /// <param name="removeHandler"></param>
-        /// <param name="removeError"></param>
-        public static void RemoveHandler<T>(ref T handlers, T removeHandler, Action<string> removeError = null) where T : Delegate
+        public static T RemoveHandler<T>(T source, T removeHandler, Action<string> removeError = null) where T : Delegate
         {
-            if (handlers == null)
+            T result = source;
+            if (source == null)
             {
                 removeError?.Invoke($"移除错误，移除源为空：{typeof(T)}");
 
-                return;
+                return null;
             }
 
             try
             {
-                handlers = (T)Delegate.Remove(handlers, removeHandler);
+                result = (T)Delegate.Remove(source, removeHandler);
 
             }
             catch (Exception e)
             {
                 removeError?.Invoke(e.Message);
             }
+
+            return result;
         }
 
 

@@ -30,12 +30,12 @@ namespace RGuang.IEffect
         #endregion
 
         [Space(20.0f)]
-        //目标受击的材质
+        //目标效果材质
         [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_hitEffectMat;
         //目标默认材质
         [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_defaultMat;
-        //材质使用的shader名
-        private readonly string m_shaderName = "Shader Graphs/HitEffect";
+        //shader名
+        private readonly string m_shaderName = "Shader Graphs/RGuang-HitEffect";
 
         //效果动画进度
         private float m_lerpAmount;

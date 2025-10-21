@@ -43,7 +43,7 @@ namespace RGuang.IEffect
         //存储目标对象默认材质
         [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_defaultMat;
         //材质用的shader名
-        private readonly string m_shaderName = "Shader Graphs/Dissolve";
+        private readonly string m_shaderName = "Shader Graphs/RGuang-Dissolve";
 
 
         #region Unity Func

@@ -30,12 +30,12 @@ namespace RGuang.IEffect
 
 
         [Space(20.0f)]
-        //目标飘扬材质
+        //目标效果材质
         [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_flagWaftMat;
         //目标默认材质
         [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_defaultMat;
-        //像素化shader名
-        private readonly string m_shaderName = "Shader Graphs/FlagWaft";
+        //shader名
+        private readonly string m_shaderName = "Shader Graphs/RGuang-FlagWaft";
 
 
         #region Unity Func

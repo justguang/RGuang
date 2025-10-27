@@ -774,7 +774,7 @@
         "r": 1.0,
         "g": 1.0,
         "b": 1.0,
-        "a": 0.0
+        "a": 1.0
     },
     "isMainColor": false,
     "m_ColorMode": 1
@@ -896,7 +896,7 @@
     "m_Group": {
         "m_Id": ""
     },
-    "m_Name": "WaterSub_Bubble",
+    "m_Name": "RGuang-WaterSub_Bubble",
     "m_DrawState": {
         "m_Expanded": true,
         "m_Position": {
@@ -2006,7 +2006,7 @@
         "r": 1.0,
         "g": 0.0,
         "b": 0.0,
-        "a": 0.0
+        "a": 1.0
     },
     "isMainColor": false,
     "m_ColorMode": 1
@@ -2128,7 +2128,7 @@
     "m_Group": {
         "m_Id": ""
     },
-    "m_Name": "WaterSub_Flow",
+    "m_Name": "RGuang-WaterSub_Flow",
     "m_DrawState": {
         "m_Expanded": true,
         "m_Position": {
@@ -2854,7 +2854,7 @@
     "m_Group": {
         "m_Id": ""
     },
-    "m_Name": "WaterSub_Foam",
+    "m_Name": "RGuang-WaterSub_Foam",
     "m_DrawState": {
         "m_Expanded": true,
         "m_Position": {
@@ -3443,7 +3443,7 @@
     "m_Group": {
         "m_Id": ""
     },
-    "m_Name": "WaterSub_Wave",
+    "m_Name": "RGuang-WaterSub_Wave",
     "m_DrawState": {
         "m_Expanded": true,
         "m_Position": {

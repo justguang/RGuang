@@ -55,6 +55,7 @@ namespace RGuang.IEffect
         [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_defaultMat;
         //shader名
         private readonly string m_shaderName = "Shader Graphs/RGuang-Water";
+        //private readonly string m_shaderName = "Shader Graphs/RGuang-Water2";
 
         #region Unity Func
         protected virtual void Awake()

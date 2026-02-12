@@ -22,7 +22,7 @@ namespace RGuang.IEffect
         private int m_hitEffectAmountID = Shader.PropertyToID("_HitEffectAmount");
         private int m_hitEffectColorID = Shader.PropertyToID("_HitEffectColor");
 
-        #region 影响的目标【按顺序查找】
+        #region 目标【按顺序查找】
         //目标
         private Image m_img;
         private SpriteRenderer m_spriteRender;
@@ -64,24 +64,24 @@ namespace RGuang.IEffect
             SetColor(m_color);
         }
 
-        protected virtual void Update()
-        {
-            if (Input.GetKeyUp(KeyCode.A))
-            {
-                Debug.Log($"[{this.gameObject}] hitEffectController Test => update:【KeyCode.A】");
-                PlayHitEffect(null);
-            }
-            else if (Input.GetKeyUp(KeyCode.S))
-            {
-                Debug.Log($"[{this.gameObject}] hitEffectController Test => update:【KeyCode.S】");
-                PlayUnHitEffect(null);
-            }
-            else if (Input.GetKeyUp(KeyCode.D))
-            {
-                Debug.Log($"[{this.gameObject}] hitEffectController Test => update:【KeyCode.D】");
-                PlayHitEffect(() => PlayUnHitEffect(() => SetEnableHitEffect(false)));
-            }
-        }
+        //protected virtual void Update()
+        //{
+        //    if (Input.GetKeyUp(KeyCode.A))
+        //    {
+        //        Debug.Log($"[{this.gameObject}] hitEffectController Test => update:【KeyCode.A】");
+        //        PlayHitEffect(null);
+        //    }
+        //    else if (Input.GetKeyUp(KeyCode.S))
+        //    {
+        //        Debug.Log($"[{this.gameObject}] hitEffectController Test => update:【KeyCode.S】");
+        //        PlayUnHitEffect(null);
+        //    }
+        //    else if (Input.GetKeyUp(KeyCode.D))
+        //    {
+        //        Debug.Log($"[{this.gameObject}] hitEffectController Test => update:【KeyCode.D】");
+        //        PlayHitEffect(() => PlayUnHitEffect(() => SetEnableHitEffect(false)));
+        //    }
+        //}
 #endif
         #endregion
 
@@ -95,7 +95,7 @@ namespace RGuang.IEffect
         {
             SetterLerpValue(0.0f);
             SetEnableHitEffect(true);
-            DOTween.To(GetterLerpValue, SetterLerpValue, 1.0f, GetDuration()).SetEase(Ease.OutExpo).OnUpdate(OnLerpUpdate).OnComplete(() => onFinishCalback?.Invoke());
+            DOTween.To(GetterLerpValue, SetterLerpValue, 1.0f, GetDuration()).SetEase(Ease.OutExpo).OnUpdate(OnLerpUpdate).OnComplete(() => onFinishCalback?.Invoke()).SetAutoKill(true);
         }
         /// <summary>
         /// 播放反向受击特效
@@ -105,7 +105,7 @@ namespace RGuang.IEffect
         {
             SetterLerpValue(1.0f);
             SetEnableHitEffect(true);
-            DOTween.To(GetterLerpValue, SetterLerpValue, 0.0f, GetDuration()).SetEase(Ease.InExpo).OnUpdate(OnLerpUpdate).OnComplete(() => onFinishCalback?.Invoke());
+            DOTween.To(GetterLerpValue, SetterLerpValue, 0.0f, GetDuration()).SetEase(Ease.InExpo).OnUpdate(OnLerpUpdate).OnComplete(() => onFinishCalback?.Invoke()).SetAutoKill(true);
         }
         /// <summary>
         /// 缓动到目标效果
@@ -116,7 +116,7 @@ namespace RGuang.IEffect
         {
             targetValue = UnityEngine.Mathf.Clamp01(targetValue);
             if (GetEnableHitEffect() == false) SetEnableHitEffect(true);
-            DOTween.To(GetterLerpValue, SetterLerpValue, targetValue, GetDuration()).SetEase(Ease.InOutExpo).OnUpdate(OnLerpUpdate).OnComplete(() => onFinishCallback?.Invoke());
+            DOTween.To(GetterLerpValue, SetterLerpValue, targetValue, GetDuration()).SetEase(Ease.InOutExpo).OnUpdate(OnLerpUpdate).OnComplete(() => onFinishCallback?.Invoke()).SetAutoKill(true);
         }
 
         public virtual bool GetEnableHitEffect() => m_enableHitEfect;

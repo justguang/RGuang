@@ -25,7 +25,7 @@ namespace RGuang.IEffect
         private int m_outlineBottomID = Shader.PropertyToID("_OutlineBottom");
         #endregion
 
-        #region 影响的目标【按顺序查找】
+        #region 目标【按顺序查找】
         private Image m_img;
         private SpriteRenderer m_spriteRender;
         private MeshRenderer m_render;

@@ -25,7 +25,7 @@ namespace RGuang.IEffect
         private int m_pixelAmountColumnsID = Shader.PropertyToID("_PixelAmountColumns");
         #endregion
 
-        #region 影响的目标【按顺序查找】
+        #region 目标【按顺序查找】
         //影响的目标
         private Image m_img;
         private SpriteRenderer m_spriteRender;
@@ -63,25 +63,26 @@ namespace RGuang.IEffect
             SetPixelRows(m_pixelRows);
             SetPixelColumns(m_pixelColumns);
         }
-        protected virtual void Update()
-        {
-            if (Input.GetKeyUp(KeyCode.A))
-            {
-                Debug.Log($"[{this.gameObject}] pixelController Test => update:【KeyCode.A】");
-                SetEnablePixel(!m_enablePixel);
-            }
-            else if (Input.GetKeyUp(KeyCode.S))
-            {
-                Debug.Log($"[{this.gameObject}] pixelController Test => update:【KeyCode.S】");
-                PlayPixel(null);
-            }
-            else if (Input.GetKeyUp(KeyCode.D))
-            {
-                Debug.Log($"[{this.gameObject}] pixelController Test => update:【KeyCode.D】");
-                PlayPixel(() => SetEnablePixel(false));
-            }
 
-        }
+        //protected virtual void Update()
+        //{
+        //    if (Input.GetKeyUp(KeyCode.A))
+        //    {
+        //        Debug.Log($"[{this.gameObject}] pixelController Test => update:【KeyCode.A】");
+        //        SetEnablePixel(!m_enablePixel);
+        //    }
+        //    else if (Input.GetKeyUp(KeyCode.S))
+        //    {
+        //        Debug.Log($"[{this.gameObject}] pixelController Test => update:【KeyCode.S】");
+        //        PlayPixel(null);
+        //    }
+        //    else if (Input.GetKeyUp(KeyCode.D))
+        //    {
+        //        Debug.Log($"[{this.gameObject}] pixelController Test => update:【KeyCode.D】");
+        //        PlayPixel(() => SetEnablePixel(false));
+        //    }
+
+        //}
 #endif
         #endregion
 
@@ -99,8 +100,8 @@ namespace RGuang.IEffect
 
             SetEnablePixel(true);
 
-            DOTween.To(GetPixelRows, SetPixelRows, endRows, GetDuartion() - 0.1f).SetEase(Ease.InOutQuad).OnUpdate(RefreshPixelRows);
-            DOTween.To(GetPixelColumns, SetPixelColumns, endColumns, GetDuartion()).SetEase(Ease.InOutQuad).OnUpdate(RefreshPixelColumns).OnComplete(() => onFinishCallback?.Invoke());
+            DOTween.To(GetPixelRows, SetPixelRows, endRows, GetDuartion() - 0.1f).SetEase(Ease.InOutQuad).OnUpdate(RefreshPixelRows).SetAutoKill(true);
+            DOTween.To(GetPixelColumns, SetPixelColumns, endColumns, GetDuartion()).SetEase(Ease.InOutQuad).OnUpdate(RefreshPixelColumns).OnComplete(() => onFinishCallback?.Invoke()).SetAutoKill(true);
 
         }
 

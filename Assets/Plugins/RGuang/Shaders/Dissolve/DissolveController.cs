@@ -31,7 +31,7 @@ namespace RGuang.IEffect
 
         private float m_dissolveValue;//当前溶解进度
 
-        #region 影响的目标【按顺序查找】
+        #region 目标【按顺序查找】
         private Image m_img;
         private SpriteRenderer m_spriteRender;
         private MeshRenderer m_render;
@@ -73,24 +73,24 @@ namespace RGuang.IEffect
             SetDissolveColor(m_dissolveColor);
         }
 
-        protected virtual void Update()
-        {
-            if (Input.GetKeyUp(KeyCode.A))
-            {
-                Debug.Log($"[{this.gameObject}] dissolveController Test => update:【KeyCode.A】");
-                PlayDissolve(null);
-            }
-            else if (Input.GetKeyUp(KeyCode.S))
-            {
-                Debug.Log($"[{this.gameObject}] dissolveController Test => update:【KeyCode.S】");
-                PlayUnDissolve(null);
-            }
-            else if (Input.GetKeyUp(KeyCode.D))
-            {
-                Debug.Log($"[{this.gameObject}] dissolveController Test => update:【KeyCode.D】");
-                PlayDissolve(() => PlayUnDissolve(() => SetEnableDissolve(false)));
-            }
-        }
+        //protected virtual void Update()
+        //{
+        //    if (Input.GetKeyUp(KeyCode.A))
+        //    {
+        //        Debug.Log($"[{this.gameObject}] dissolveController Test => update:【KeyCode.A】");
+        //        PlayDissolve(null);
+        //    }
+        //    else if (Input.GetKeyUp(KeyCode.S))
+        //    {
+        //        Debug.Log($"[{this.gameObject}] dissolveController Test => update:【KeyCode.S】");
+        //        PlayUnDissolve(null);
+        //    }
+        //    else if (Input.GetKeyUp(KeyCode.D))
+        //    {
+        //        Debug.Log($"[{this.gameObject}] dissolveController Test => update:【KeyCode.D】");
+        //        PlayDissolve(() => PlayUnDissolve(() => SetEnableDissolve(false)));
+        //    }
+        //}
 #endif
         #endregion
 
@@ -104,7 +104,7 @@ namespace RGuang.IEffect
         {
             SetterLerpValue(1.0f);
             SetEnableDissolve(true);
-            DOTween.To(GetterLerpValue, SetterLerpValue, 0.0f, GetDissolveDuration()).SetEase(Ease.InOutQuad).OnUpdate(OnLerpUpdate).OnComplete(() => onFinishCallback?.Invoke());
+            DOTween.To(GetterLerpValue, SetterLerpValue, 0.0f, GetDissolveDuration()).SetEase(Ease.InOutQuad).OnUpdate(OnLerpUpdate).OnComplete(() => onFinishCallback?.Invoke()).SetAutoKill(true);
         }
         /// <summary>
         /// 反向溶解
@@ -114,7 +114,7 @@ namespace RGuang.IEffect
         {
             SetterLerpValue(0.0f);
             SetEnableDissolve(true);
-            DOTween.To(GetterLerpValue, SetterLerpValue, 1.0f, GetDissolveDuration()).SetEase(Ease.InOutQuad).OnUpdate(OnLerpUpdate).OnComplete(() => onFinishCallback?.Invoke());
+            DOTween.To(GetterLerpValue, SetterLerpValue, 1.0f, GetDissolveDuration()).SetEase(Ease.InOutQuad).OnUpdate(OnLerpUpdate).OnComplete(() => onFinishCallback?.Invoke()).SetAutoKill(true);
         }
 
         #region Public Getter

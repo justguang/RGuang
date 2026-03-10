@@ -16,7 +16,7 @@ using UnityEngine;
 
 namespace RGuang.LogKit
 {
-    #region  enum //日志类型，日志输出颜色，日志等级
+    #region  日志类型、日志等级
     /// <summary>
     /// 日志类型
     /// </summary>
@@ -30,81 +30,6 @@ namespace RGuang.LogKit
         /// 控制台类型的日志
         /// </summary>
         Console
-    }
-
-
-    /// <summary>
-    /// 日志输出颜色
-    /// </summary>
-    public enum ColorLog
-    {
-        /// <summary>
-        /// 白
-        /// </summary>
-        White,
-        /// <summary>
-        /// 灰
-        /// </summary>
-        Gray,
-        /// <summary>
-        /// 黑
-        /// </summary>
-        Black,
-        /// <summary>
-        /// 红
-        /// </summary>
-        Red,
-        /// <summary>
-        /// 绿
-        /// </summary>
-        Green,
-        /// <summary>
-        /// 蓝
-        /// </summary>
-        Blue,
-        /// <summary>
-        /// 黄
-        /// </summary>
-        Yellow,
-        /// <summary>
-        /// 青
-        /// </summary>
-        Cyan,
-        /// <summary>
-        /// 洋红
-        /// </summary>
-        Magenta,
-
-
-        /// <summary>
-        /// 深灰
-        /// </summary>
-        DarkGray,
-        /// <summary>
-        /// 深红
-        /// </summary>
-        DarkRed,
-        /// <summary>
-        /// 墨绿
-        /// </summary>
-        DarkGreen,
-        /// <summary>
-        /// 深蓝
-        /// </summary>
-        DarkBlue,
-        /// <summary>
-        /// 暗黄
-        /// </summary>
-        DarkYellow,
-        /// <summary>
-        /// 暗青
-        /// </summary>
-        DarkCyan,
-        /// <summary>
-        /// 暗洋红(紫)
-        /// </summary>
-        DarkMagenta,
-
     }
 
     /// <summary>
@@ -136,35 +61,295 @@ namespace RGuang.LogKit
     }
     #endregion
 
+    #region 日志输出颜色
+    public struct Color
+    {
+        //[ 0 ~ 1.0f ]
+        private float r;
+        private float g;
+        private float b;
+        private float a;
+        /// <summary>
+        /// Color
+        /// </summary>
+        /// <param name="r">[ 0 ~ 1.0f ]</param>
+        /// <param name="g">[ 0 ~ 1.0f ]</param>
+        /// <param name="b">[ 0 ~ 1.0f ]</param>
+        /// <param name="a">[ 0 ~ 1.0f ]</param>
+        public Color(float r, float g, float b, float a)
+        {
+            if (r < 0.0f) this.r = 0.0f;
+            else if (r > 1.0f) this.r = 1.0f;
+            else this.r = r;
+
+            if (g < 0.0f) this.g = 0.0f;
+            else if (g > 1.0f) this.g = 1.0f;
+            else this.g = g;
+
+            if (b < 0.0f) this.b = 0.0f;
+            else if (b > 1.0f) this.b = 1.0f;
+            else this.b = b;
+
+            if (a < 0.0f) this.a = 0.0f;
+            else if (a > 1.0f) this.a = 1.0f;
+            else this.a = a;
+        }
+        public Color(float r, float g, float b)
+        {
+            if (r < 0.0f) this.r = 0.0f;
+            else if (r > 1.0f) this.r = 1.0f;
+            else this.r = r;
+
+            if (g < 0.0f) this.g = 0.0f;
+            else if (g > 1.0f) this.g = 1.0f;
+            else this.g = g;
+
+            if (b < 0.0f) this.b = 0.0f;
+            else if (b > 1.0f) this.b = 1.0f;
+            else this.b = b;
+
+            this.a = 1.0f;
+        }
+
+        public float R
+        {
+            get => r;
+            set
+            {
+                if (value < 0) { r = 0.0f; return; }
+                if (value > 1.0f) { r = 1.0f; return; }
+                r = value;
+            }
+        }
+        public float G
+        {
+            get => g;
+            set
+            {
+                if (value < 0) { g = 0.0f; return; }
+                if (value > 1.0f) { g = 1.0f; return; }
+                g = value;
+            }
+        }
+        public float B
+        {
+            get => b;
+            set
+            {
+                if (value < 0) { b = 0.0f; return; }
+                if (value > 1.0f) { b = 1.0f; return; }
+                b = value;
+            }
+        }
+        public float A
+        {
+            get => a;
+            set
+            {
+                if (value < 0) { a = 0.0f; return; }
+                if (value > 1.0f) { a = 1.0f; return; }
+                a = value;
+            }
+        }
+
+
+        public static Color operator +(Color a, Color b) => new Color(a.R + b.R, a.G + b.G, a.B + b.B, a.A + b.A);
+        public static Color operator -(Color a, Color b) => new Color(a.R - b.R, a.G - b.G, a.B - b.B, a.A - b.A);
+        public static Color operator *(Color a, Color b) => new Color(a.R * b.R, a.G * b.G, a.B * b.B, a.A * b.A);
+        public static Color operator *(Color a, float b) => new Color(a.R * b, a.G * b, a.B * b, a.A * b);
+        public static Color operator *(float a, Color b) => new Color(a * b.R, a * b.G, a * b.B, a * b.A);
+        public static Color operator /(Color a, Color b) => new Color(a.R / b.R, a.G / b.G, a.B / b.B, a.A / b.A);
+        public static Color operator /(Color a, float b) => new Color(a.R / b, a.G / b, a.B / b, a.A / b);
+
+        //将UnityEngine里的Color转换成LogKit里的Color
+        public static implicit operator Color(UnityEngine.Color color) => new Color(color.r, color.g, color.b, color.a);
+        //将LogKit里的Color转换成UnityEngine里的Color
+        public static implicit operator UnityEngine.Color(Color color) => new UnityEngine.Color(color.R, color.G, color.B, color.A);
+        //将System里的的ConsoleColor转换成LogKit里的Color
+        public static implicit operator Color(ConsoleColor color) => Convert(color);
+
+        public static implicit operator ConsoleColor(Color color)
+        {
+            /*
+             * 方案一，缓存对照组，将ConsoleColor对应的Color值，缓存下来,
+             *         (ConsoleColor.Black,       0.000f, 0.000f, 0.000f),  
+             *         (ConsoleColor.DarkGray,    0.333f, 0.333f, 0.333f), 
+             *         ......
+             *         转化时遍历所有对照，通过计算最小欧几里得距离找到最接近的ConsoleColor
+             *         
+             *         优势省计算开销
+             */
+
+
+            //方案二：直接判断
+            if (color.r > 0.50f)
+            {
+                /// DarkRed Red DarkMagenta Magenta DarkYellow Yellow Gray White
+                if (color.g > 0.50f)
+                {
+                    /// DarkYellow Gray Yellow White
+                    if (color.b > 0.50f)
+                    {
+                        if (color.b > 0.70f)
+                        {
+                            return ConsoleColor.White;/// White
+                        }
+                        return ConsoleColor.Gray;/// Gray
+                    }
+                    else
+                    {
+                        /// DarkYellow Yellow
+                        if (color.g > 0.70f)
+                        {
+                            return ConsoleColor.Yellow;/// Yellow
+                        }
+                        return ConsoleColor.DarkYellow;/// DarkYellow
+                    }
+                }
+                else
+                {
+                    /// DarkRed DarkMagenta Red Magenta
+                    if (color.b > 0.50f)
+                    {
+                        if (color.b > 0.70f)
+                        {
+                            return ConsoleColor.Magenta;/// Magenta
+                        }
+                        return ConsoleColor.DarkMagenta;/// DarkMagenta
+                    }
+                    else
+                    {
+                        if (color.r > 0.70f)
+                        {
+                            return ConsoleColor.Red;/// Red
+                        }
+                        return ConsoleColor.DarkRed;/// DarkRed
+                    }
+                }
+            }
+            else
+            {
+                /// DarkGray Black DarkGreen Green DarkBlue Blue DarkCyan Cyan 
+                if (color.g < 0.50f)
+                {
+                    /// Black DarkBlue Blue DarkGray
+                    if (color.b < 0.50f)
+                    {
+                        /// Black DarkGray
+                        if (color.b < 0.20f)
+                        {
+                            return ConsoleColor.Black;/// Black
+                        }
+                        return ConsoleColor.DarkGray;/// DarkGray
+                    }
+                    else
+                    {
+                        /// DarkBlue Blue
+                        if (color.b > 0.70f)
+                        {
+                            return ConsoleColor.Blue;/// Blue
+                        }
+                        return ConsoleColor.DarkBlue;/// DarkBlue
+                    }
+                }
+                else
+                {
+                    /// DarkGreen Green DarkCyan Cyan
+                    if (color.b < 0.50f)
+                    {
+                        /// DarkGreen Green
+                        if (color.b < 0.20f)
+                        {
+                            return ConsoleColor.Green;/// Green
+                        }
+                        return ConsoleColor.DarkGreen;/// DarkGreen
+                    }
+                    else
+                    {
+                        /// DarkCyan Cyan
+                        if (color.b > 0.70f)
+                        {
+                            return ConsoleColor.Cyan;/// Cyan
+                        }
+                        return ConsoleColor.DarkCyan;/// DarkCyan
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// 将Color里的RGB转成十六进制
+        /// </summary>
+        /// <returns></returns>
+        public string ToHexWithoutA() => string.Format("{0:X2}{1:X2}{2:X2}", (int)(R * 255), (int)(G * 255), (int)(B * 255));
+        /// <summary>
+        /// 将Color里的RGBA转成十六进制
+        /// </summary>
+        /// <returns></returns>
+        public string ToHex() => string.Format("{0:X2}{1:X2}{2:X2}{3:X2}", (int)(R * 255), (int)(G * 255), (int)(B * 255), (int)(A * 255));
+        public override string ToString() => string.Format("R:{0},G:{1},B:{2},A:{3}", R, G, B, A);
+
+        public static Color Convert(UnityEngine.Color color) => new Color(color.r, color.g, color.b, color.a);
+        public static Color Convert(ConsoleColor color)
+        {
+            switch (color)
+            {
+                case ConsoleColor.Black: return new Color(0.0f, 0.0f, 0.0f, 1.0f);
+
+                case ConsoleColor.DarkGreen: return new Color(0.0f, 0.5450f, 0.0f, 1.0f);
+                case ConsoleColor.DarkBlue: return new Color(0.0f, 0.0f, 0.5450f, 1.0f);
+                case ConsoleColor.DarkCyan: return new Color(0.0f, 0.5450f, 0.5450f, 1.0f);
+
+                case ConsoleColor.Blue: return new Color(0.0f, 0.0f, 1.0f, 1.0f);
+                case ConsoleColor.Green: return new Color(0.0f, 1.0f, 0.0f, 1.0f);
+                case ConsoleColor.Cyan: return new Color(0.0f, 1.0f, 1.0f, 1.0f);
+
+                case ConsoleColor.DarkGray: return new Color(0.3330f, 0.3330f, 0.3330f, 1.0f);
+
+                case ConsoleColor.DarkRed: return new Color(0.5450f, 0.0f, 0.0f, 1.0f);
+                case ConsoleColor.DarkMagenta: return new Color(0.5450f, 0.0f, 0.5450f, 1.0f);
+                case ConsoleColor.DarkYellow: return new Color(0.5450f, 0.5450f, 0.0f, 1.0f);
+
+                case ConsoleColor.Gray: return new Color(0.5450f, 0.5450f, 0.5450f, 1.0f);
+
+                case ConsoleColor.Red: return new Color(1.0f, 0.0f, 0.0f, 1.0f);
+                case ConsoleColor.Yellow: return new Color(1.0f, 1.0f, 0.0f, 1.0f);
+                case ConsoleColor.Magenta: return new Color(1.0f, 0.0f, 1.0f, 1.0f);
+
+                case ConsoleColor.White:
+                default: return new Color(1.0f, 1.0f, 1.0f, 1.0f);
+            }
+        }
+        public static Color Black => new Color(0.0f, 0.0f, 0.0f, 0.0f);
+        public static Color Blue => new Color(0.0f, 0.0f, 1.0f, 1.0f);
+        public static Color Cyan => new Color(0.0f, 1.0f, 1.0f, 1.0f);
+        public static Color DarkBlue => new Color(0.0f, 0.0f, 0.540f, 1.0f);
+        public static Color DarkCyan => new Color(0.0f, 0.540f, 0.540f, 1.0f);
+        public static Color DarkGray => new Color(0.330f, 0.330f, 0.330f, 1.0f);
+        public static Color DarkGreen => new Color(0.0f, 0.540f, 0.0f, 1.0f);
+        public static Color DarkMagenta => new Color(0.540f, 0.0f, 0.540f, 1.0f);
+        public static Color DarkRed => new Color(0.540f, 0.0f, 0.0f, 1.0f);
+        public static Color DarkYellow => new Color(0.540f, 0.540f, 0.0f, 1.0f);
+        public static Color Gray => new Color(0.540f, 0.540f, 0.540f, 1.0f);
+        public static Color Green => new Color(0.0f, 1.0f, 0.0f, 1.0f);
+        public static Color Magenta => new Color(1.0f, 0.0f, 1.0f, 1.0f);
+        public static Color Red => new Color(1.0f, 0.0f, 0.0f, 1.0f);
+        public static Color Yellow => new Color(1.0f, 1.0f, 0.0f, 1.0f);
+        public static Color White => new Color(1.0f, 1.0f, 1.0f, 1.0f);
+
+    }
+
+    #endregion
+
 
     #region ILogger 接口， log配置
     internal interface ILogger
     {
-        /// <summary>
-        /// 普通日志信息
-        /// </summary>
-        /// <param name="msg"></param>
-        /// <param name="logColor"></param>
-        void Info(string msg, ColorLog logColor = ColorLog.Black);
-        /// <summary>
-        /// 调试信息
-        /// </summary>
-        /// <param name="msg"></param>
-        /// <param name="logColor"></param>
-        void Debug(string msg, ColorLog logColor = ColorLog.Black);
-        /// <summary>
-        /// 警告日志信息
-        /// </summary>
-        /// <param name="msg"></param>
+        void Info(string msg, RGuang.LogKit.Color color);
+        void Debug(string msg, RGuang.LogKit.Color color);
         void Warn(string msg);
-        /// <summary>
-        /// 错误日志信息
-        /// </summary>
-        /// <param name="msg"></param>
         void Error(string msg);
-
         void Dispose();
-
     }
 
 
@@ -388,74 +573,38 @@ namespace RGuang.LogKit
                 }
             }
 
-
-            public void Info(string msg, ColorLog logColor)
+            public void Info(string msg, RGuang.LogKit.Color color)
             {
-                msg = string.Format("[信息]{0}", msg);
-                if (logColor != LogKit.ColorLog.Black)
-                {
-                    msg = UnityInfoColor(msg, logColor);
-                }
+                msg = string.Format("[信息]{0}", UnityInfoColor(msg, color));
                 type.GetMethod("Log", new Type[] { typeof(object) }).Invoke(null, new object[] { msg });
             }
-
-            public void Debug(string msg, ColorLog logColor)
+            public void Debug(string msg, RGuang.LogKit.Color color)
             {
-                msg = string.Format("[调试]{0}", msg);
-                if (logColor != LogKit.ColorLog.Black)
-                {
-                    msg = UnityInfoColor(msg, logColor);
-                }
+                msg = string.Format("[信息]{0}", UnityInfoColor(msg, color));
                 type.GetMethod("Log", new Type[] { typeof(object) }).Invoke(null, new object[] { msg });
             }
-
             public void Warn(string msg)
             {
-                //msg = UnityInfoColor(string.Format("[警告]{0}", msg), LogKit.ColorLog.Yellow);
-                msg = string.Format("[警告]{0}", msg);
+                msg = UnityInfoColor(string.Format("[警告]{0}", msg), RGuang.LogKit.Color.Yellow);
+                //msg = string.Format("[警告]{0}", msg);
                 type.GetMethod("LogWarning", new Type[] { typeof(object) }).Invoke(null, new object[] { msg });
             }
-
             public void Error(string msg)
             {
-                //msg = UnityInfoColor(string.Format("[错误]{0}", msg), LogKit.ColorLog.Red);
-                msg = string.Format("[错误]{0}", msg);
+                msg = UnityInfoColor(string.Format("[错误]{0}", msg), RGuang.LogKit.Color.Red);
+                //msg = string.Format("[错误]{0}", msg);
                 type.GetMethod("LogError", new Type[] { typeof(object) }).Invoke(null, new object[] { msg });
             }
-
             public void Dispose()
             {
                 type = null;
                 UnityEngine.Application.logMessageReceivedThreaded -= OnUnityLogReceivedThreaded;
             }
-
-            private string UnityInfoColor(string msg, ColorLog color)
+            private string UnityInfoColor(string msg, RGuang.LogKit.Color color)
             {
-                switch (color)
-                {
-                    //十六进制代码 #R G B
-                    //Color : #00 00 00
-                    case LogKit.ColorLog.White: msg = string.Format("<color=#FFFFFF>{0}</color>", msg); break;
-                    case LogKit.ColorLog.Gray: msg = string.Format("<color=#C0C0C0>{0}</color>", msg); break;
-                    case LogKit.ColorLog.Black: msg = string.Format("<color=#000000>{0}</color>", msg); break;
-                    case LogKit.ColorLog.Red: msg = string.Format("<color=#FF0000>{0}</color>", msg); break;
-                    case LogKit.ColorLog.Green: msg = string.Format("<color=#00FF00>{0}</color>", msg); break;
-                    case LogKit.ColorLog.Blue: msg = string.Format("<color=#4070FF>{0}</color>", msg); break;
-                    case LogKit.ColorLog.Yellow: msg = string.Format("<color=#FFFF00>{0}</color>", msg); break;
-                    case LogKit.ColorLog.Cyan: msg = string.Format("<color=#00FFFF>{0}</color>", msg); break;
-                    case LogKit.ColorLog.Magenta: msg = string.Format("<color=#FF00FF>{0}</color>", msg); break;
-                    case LogKit.ColorLog.DarkGray: msg = string.Format("<color=#909090>{0}</color>", msg); break;
-                    case LogKit.ColorLog.DarkRed: msg = string.Format("<color=#900000>{0}</color>", msg); break;
-                    case LogKit.ColorLog.DarkGreen: msg = string.Format("<color=#009000>{0}</color>", msg); break;
-                    case LogKit.ColorLog.DarkBlue: msg = string.Format("<color=#000090>{0}</color>", msg); break;
-                    case LogKit.ColorLog.DarkYellow: msg = string.Format("<color=#909000>{0}</color>", msg); break;
-                    case LogKit.ColorLog.DarkCyan: msg = string.Format("<color=#009090>{0}</color>", msg); break;
-                    case LogKit.ColorLog.DarkMagenta: msg = string.Format("<color=#900090>{0}</color>", msg); break;
-                    default: msg = string.Format("<color=#000000>{0}</color>", msg); break;
-                }
-
-                return msg;
+                return string.Format("<color=#{0}>{1}</color>", color.ToHexWithoutA(), msg);
             }
+
         }
         #endregion
 
@@ -486,116 +635,31 @@ namespace RGuang.LogKit
                     LogKit.Log.WriteToFile(sb.ToString());
                 }
             }
-
-            public void Info(string msg, ColorLog logColor)
+            public void Info(string msg, RGuang.LogKit.Color color)
             {
-                WriteConsoleInfo(string.Format("[信息]{0}", msg), logColor);
+                WriteConsoleInfo(string.Format("[信息]{0}", msg), color);
             }
-            public void Debug(string msg, ColorLog logColor)
+            public void Debug(string msg, RGuang.LogKit.Color color)
             {
-                WriteConsoleInfo(string.Format("[调试]{0}", msg), logColor);
+                WriteConsoleInfo(string.Format("[调试]{0}", msg), color);
             }
             public void Warn(string msg)
             {
-                WriteConsoleInfo(string.Format("[警告]{0}", msg), LogKit.ColorLog.Yellow);
+                WriteConsoleInfo(string.Format("[警告]{0}", msg), RGuang.LogKit.Color.Yellow);
             }
             public void Error(string msg)
             {
-                WriteConsoleInfo(string.Format("[错误]{0}", msg), LogKit.ColorLog.Red);
+                WriteConsoleInfo(string.Format("[错误]{0}", msg), RGuang.LogKit.Color.Red);
             }
             public void Dispose()
             {
                 System.AppDomain.CurrentDomain.FirstChanceException -= FirstChanceException;
             }
-            private void WriteConsoleInfo(string msg, ColorLog color)
+            private void WriteConsoleInfo(string msg, RGuang.LogKit.Color color)
             {
-                switch (color)
-                {
-                    case LogKit.ColorLog.White:
-                        Console.ForegroundColor = ConsoleColor.White;
-                        Console.WriteLine(msg);
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        break;
-                    case LogKit.ColorLog.Gray:
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        Console.WriteLine(msg);
-                        break;
-                    case LogKit.ColorLog.Black:
-                        Console.ForegroundColor = ConsoleColor.Black;
-                        Console.WriteLine(msg);
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        break;
-                    case LogKit.ColorLog.Red:
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine(msg);
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        break;
-                    case LogKit.ColorLog.Green:
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine(msg);
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        break;
-                    case LogKit.ColorLog.Blue:
-                        Console.ForegroundColor = ConsoleColor.Blue;
-                        Console.WriteLine(msg);
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        break;
-                    case LogKit.ColorLog.Yellow:
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        Console.WriteLine(msg);
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        break;
-                    case LogKit.ColorLog.Cyan:
-                        Console.ForegroundColor = ConsoleColor.Cyan;
-                        Console.WriteLine(msg);
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        break;
-                    case LogKit.ColorLog.Magenta:
-                        Console.ForegroundColor = ConsoleColor.Magenta;
-                        Console.WriteLine(msg);
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        break;
-                    case LogKit.ColorLog.DarkGray:
-                        Console.ForegroundColor = ConsoleColor.DarkGray;
-                        Console.WriteLine(msg);
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        break;
-                    case LogKit.ColorLog.DarkRed:
-                        Console.ForegroundColor = ConsoleColor.DarkRed;
-                        Console.WriteLine(msg);
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        break;
-                    case LogKit.ColorLog.DarkGreen:
-                        Console.ForegroundColor = ConsoleColor.DarkGreen;
-                        Console.WriteLine(msg);
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        break;
-                    case LogKit.ColorLog.DarkBlue:
-                        Console.ForegroundColor = ConsoleColor.DarkBlue;
-                        Console.WriteLine(msg);
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        break;
-                    case LogKit.ColorLog.DarkYellow:
-                        Console.ForegroundColor = ConsoleColor.DarkYellow;
-                        Console.WriteLine(msg);
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        break;
-                    case LogKit.ColorLog.DarkCyan:
-                        Console.ForegroundColor = ConsoleColor.DarkCyan;
-                        Console.WriteLine(msg);
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        break;
-                    case LogKit.ColorLog.DarkMagenta:
-                        Console.ForegroundColor = ConsoleColor.DarkMagenta;
-                        Console.WriteLine(msg);
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        break;
-                    default:
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        Console.WriteLine(msg);
-                        break;
-                }
-
+                Console.ForegroundColor = (ConsoleColor)color;
+                Console.WriteLine(msg);
+                Console.ForegroundColor = ConsoleColor.Gray;
             }
 
         }
@@ -660,7 +724,7 @@ namespace RGuang.LogKit
         /// <summary>
         /// 测试打印 【初音未来】
         /// <param name="colorLog">颜色</param>
-        public static void TestPrint_Miku(ColorLog colorLog = ColorLog.Cyan)
+        public static void TestPrint_Miku(Color color)
         {
             /**
              *_______________#########_______________________
@@ -691,29 +755,29 @@ namespace RGuang.LogKit
 
             {
                 Log.Info(" ");
-                Log.ColorInfo(colorLog, "_______________#########_______________________");
-                Log.ColorInfo(colorLog, "______________############_____________________");
-                Log.ColorInfo(colorLog, "______________#############____________________");
-                Log.ColorInfo(colorLog, "_____________##__###########___________________");
-                Log.ColorInfo(colorLog, "____________###__######_#####__________________");
-                Log.ColorInfo(colorLog, "____________###_#######___####_________________");
-                Log.ColorInfo(colorLog, "___________###__##########_####________________");
-                Log.ColorInfo(colorLog, "__________####__###########_####_______________");
-                Log.ColorInfo(colorLog, "________#####___###########__#####_____________");
-                Log.ColorInfo(colorLog, "_______######___###_########___#####___________");
-                Log.ColorInfo(colorLog, "_______#####___###___########___######_________");
-                Log.ColorInfo(colorLog, "______######___###__###########___######_______");
-                Log.ColorInfo(colorLog, "_____######___####_##############__######______");
-                Log.ColorInfo(colorLog, "____#######__#####################_#######_____");
-                Log.ColorInfo(colorLog, "____#######__##############################____");
-                Log.ColorInfo(colorLog, "___#######__######_#################_#######___");
-                Log.ColorInfo(colorLog, "___#######__######_######_#########___######___");
-                Log.ColorInfo(colorLog, "___#######____##__######___######_____######___");
-                Log.ColorInfo(colorLog, "___#######________######____#####_____#####____");
-                Log.ColorInfo(colorLog, "____######________#####_____#####_____####_____");
-                Log.ColorInfo(colorLog, "_____#####________####______#####_____###______");
-                Log.ColorInfo(colorLog, "______#####______;###________###______#________");
-                Log.ColorInfo(colorLog, "________##_______####________####______________");
+                Log.ColorInfo(color, "_______________#########_______________________");
+                Log.ColorInfo(color, "______________############_____________________");
+                Log.ColorInfo(color, "______________#############____________________");
+                Log.ColorInfo(color, "_____________##__###########___________________");
+                Log.ColorInfo(color, "____________###__######_#####__________________");
+                Log.ColorInfo(color, "____________###_#######___####_________________");
+                Log.ColorInfo(color, "___________###__##########_####________________");
+                Log.ColorInfo(color, "__________####__###########_####_______________");
+                Log.ColorInfo(color, "________#####___###########__#####_____________");
+                Log.ColorInfo(color, "_______######___###_########___#####___________");
+                Log.ColorInfo(color, "_______#####___###___########___######_________");
+                Log.ColorInfo(color, "______######___###__###########___######_______");
+                Log.ColorInfo(color, "_____######___####_##############__######______");
+                Log.ColorInfo(color, "____#######__#####################_#######_____");
+                Log.ColorInfo(color, "____#######__##############################____");
+                Log.ColorInfo(color, "___#######__######_#################_#######___");
+                Log.ColorInfo(color, "___#######__######_######_#########___######___");
+                Log.ColorInfo(color, "___#######____##__######___######_____######___");
+                Log.ColorInfo(color, "___#######________######____#####_____#####____");
+                Log.ColorInfo(color, "____######________#####_____#####_____####_____");
+                Log.ColorInfo(color, "_____#####________####______#####_____###______");
+                Log.ColorInfo(color, "______#####______;###________###______#________");
+                Log.ColorInfo(color, "________##_______####________####______________");
                 Log.Info(" ");
             }
 
@@ -722,7 +786,7 @@ namespace RGuang.LogKit
         /// <summary>
         /// 测试打印【Doge】
         /// </summary>
-        public static void TestPrint_Doge(ColorLog colorLog = ColorLog.Yellow)
+        public static void TestPrint_Doge(Color color)
         {
             /**                                                                          
              *          .,:,,,                                        .::,,,::.          
@@ -766,42 +830,42 @@ namespace RGuang.LogKit
             {
 
                 Log.Info(" ");
-                Log.ColorInfo(colorLog, "          .,:,,,                                        .::,,,::.          ");
-                Log.ColorInfo(colorLog, "        .::::,,;;,                                  .,;;:,,....:i:         ");
-                Log.ColorInfo(colorLog, "        :i,.::::,;i:.      ....,,:::::::::,....   .;i:,.  ......;i.        ");
-                Log.ColorInfo(colorLog, "        :;..:::;::::i;,,:::;:,,,,,,,,,,..,.,,:::iri:. .,:irsr:,.;i.        ");
-                Log.ColorInfo(colorLog, "        ;;..,::::;;;;ri,,,.                    ..,,:;s1s1ssrr;,.;r,        ");
-                Log.ColorInfo(colorLog, "        :;. ,::;ii;:,     . ...................     .;iirri;;;,,;i,        ");
-                Log.ColorInfo(colorLog, "        ,i. .;ri:.   ... ............................  .,,:;:,,,;i:        ");
-                Log.ColorInfo(colorLog, "        :s,.;r:... ....................................... .::;::s;        ");
-                Log.ColorInfo(colorLog, "        ,1r::. .............,,,.,,:,,........................,;iir;        ");
-                Log.ColorInfo(colorLog, "        ,s;...........     ..::.,;:,,.          ...............,;1s        ");
-                Log.ColorInfo(colorLog, "       :i,..,.              .,:,,::,.          .......... .......;1,       ");
-                Log.ColorInfo(colorLog, "      ir,....:rrssr;:,       ,,.,::.     .r5S9989398G95hr;. ....,.:s,      ");
-                Log.ColorInfo(colorLog, "     ;r,..,s9855513XHAG3i   .,,,,,,,.  ,S931,.,,.;s;s&BHHA8s.,..,..:r:     ");
-                Log.ColorInfo(colorLog, "    :r;..rGGh,  :SAG;;G@BS:.,,,,,,,,,.r83:      hHH1sXMBHHHM3..,,,,.ir.    ");
-                Log.ColorInfo(colorLog, "   ,si,.1GS,   sBMAAX&MBMB5,,,,,,:,,.:&8       3@HXHBMBHBBH#X,.,,,,,,rr    ");
-                Log.ColorInfo(colorLog, "   ;1:,,SH:   .A@&&B#&8H#BS,,,,,,,,,.,5XS,     3@MHABM&59M#As..,,,,:,is,   ");
-                Log.ColorInfo(colorLog, "  .rr,,,;9&1   hBHHBB&8AMGr,,,,,,,,,,,:h&&9s;   r9&BMHBHMB9:  . .,,,,;ri.  ");
-                Log.ColorInfo(colorLog, "  :1:....:5&XSi;r8BMBHHA9r:,......,,,,:ii19GG88899XHHH&GSr.      ...,:rs.  ");
-                Log.ColorInfo(colorLog, "  ;s.     .:sS8G8GG889hi.        ....,,:;:,.:irssrriii:,.        ...,,i1,  ");
-                Log.ColorInfo(colorLog, "  ;1,         ..,....,,isssi;,        .,,.                      ....,.i1,  ");
-                Log.ColorInfo(colorLog, "  ;h:               i9HHBMBBHAX9:         .                     ...,,,rs,  ");
-                Log.ColorInfo(colorLog, "  ,1i..            :A#MBBBBMHB##s                             ....,,,;si.  ");
-                Log.ColorInfo(colorLog, "  .r1,..        ,..;3BMBBBHBB#Bh.     ..                    ....,,,,,i1;   ");
-                Log.ColorInfo(colorLog, "   :h;..       .,..;,1XBMMMMBXs,.,, .. :: ,.               ....,,,,,,ss.   ");
-                Log.ColorInfo(colorLog, "    ih: ..    .;;;, ;;:s58A3i,..    ,. ,.:,,.             ...,,,,,:,s1,    ");
-                Log.ColorInfo(colorLog, "    .s1,....   .,;sh,  ,iSAXs;.    ,.  ,,.i85            ...,,,,,,:i1;     ");
-                Log.ColorInfo(colorLog, "     .rh: ...     rXG9XBBM#M#MHAX3hss13&&HHXr         .....,,,,,,,ih;      ");
-                Log.ColorInfo(colorLog, "      .s5: .....    i598X&&A&AAAAAA&XG851r:       ........,,,,:,,sh;       ");
-                Log.ColorInfo(colorLog, "      . ihr, ...  .         ..                    ........,,,,,;11:.       ");
-                Log.ColorInfo(colorLog, "         ,s1i. ...  ..,,,..,,,.,,.,,.,..       ........,,.,,.;s5i.         ");
-                Log.ColorInfo(colorLog, "          .:s1r,......................       ..............;shs,           ");
-                Log.ColorInfo(colorLog, "          . .:shr:.  ....                 ..............,ishs.             ");
-                Log.ColorInfo(colorLog, "              .,issr;,... ...........................,is1s;.               ");
-                Log.ColorInfo(colorLog, "                 .,is1si;:,....................,:;ir1sr;,                  ");
-                Log.ColorInfo(colorLog, "                    ..:isssssrrii;::::::;;iirsssssr;:..                    ");
-                Log.ColorInfo(colorLog, "                         .,::iiirsssssssssrri;;:.                      ");
+                Log.ColorInfo(color, "          .,:,,,                                        .::,,,::.          ");
+                Log.ColorInfo(color, "        .::::,,;;,                                  .,;;:,,....:i:         ");
+                Log.ColorInfo(color, "        :i,.::::,;i:.      ....,,:::::::::,....   .;i:,.  ......;i.        ");
+                Log.ColorInfo(color, "        :;..:::;::::i;,,:::;:,,,,,,,,,,..,.,,:::iri:. .,:irsr:,.;i.        ");
+                Log.ColorInfo(color, "        ;;..,::::;;;;ri,,,.                    ..,,:;s1s1ssrr;,.;r,        ");
+                Log.ColorInfo(color, "        :;. ,::;ii;:,     . ...................     .;iirri;;;,,;i,        ");
+                Log.ColorInfo(color, "        ,i. .;ri:.   ... ............................  .,,:;:,,,;i:        ");
+                Log.ColorInfo(color, "        :s,.;r:... ....................................... .::;::s;        ");
+                Log.ColorInfo(color, "        ,1r::. .............,,,.,,:,,........................,;iir;        ");
+                Log.ColorInfo(color, "        ,s;...........     ..::.,;:,,.          ...............,;1s        ");
+                Log.ColorInfo(color, "       :i,..,.              .,:,,::,.          .......... .......;1,       ");
+                Log.ColorInfo(color, "      ir,....:rrssr;:,       ,,.,::.     .r5S9989398G95hr;. ....,.:s,      ");
+                Log.ColorInfo(color, "     ;r,..,s9855513XHAG3i   .,,,,,,,.  ,S931,.,,.;s;s&BHHA8s.,..,..:r:     ");
+                Log.ColorInfo(color, "    :r;..rGGh,  :SAG;;G@BS:.,,,,,,,,,.r83:      hHH1sXMBHHHM3..,,,,.ir.    ");
+                Log.ColorInfo(color, "   ,si,.1GS,   sBMAAX&MBMB5,,,,,,:,,.:&8       3@HXHBMBHBBH#X,.,,,,,,rr    ");
+                Log.ColorInfo(color, "   ;1:,,SH:   .A@&&B#&8H#BS,,,,,,,,,.,5XS,     3@MHABM&59M#As..,,,,:,is,   ");
+                Log.ColorInfo(color, "  .rr,,,;9&1   hBHHBB&8AMGr,,,,,,,,,,,:h&&9s;   r9&BMHBHMB9:  . .,,,,;ri.  ");
+                Log.ColorInfo(color, "  :1:....:5&XSi;r8BMBHHA9r:,......,,,,:ii19GG88899XHHH&GSr.      ...,:rs.  ");
+                Log.ColorInfo(color, "  ;s.     .:sS8G8GG889hi.        ....,,:;:,.:irssrriii:,.        ...,,i1,  ");
+                Log.ColorInfo(color, "  ;1,         ..,....,,isssi;,        .,,.                      ....,.i1,  ");
+                Log.ColorInfo(color, "  ;h:               i9HHBMBBHAX9:         .                     ...,,,rs,  ");
+                Log.ColorInfo(color, "  ,1i..            :A#MBBBBMHB##s                             ....,,,;si.  ");
+                Log.ColorInfo(color, "  .r1,..        ,..;3BMBBBHBB#Bh.     ..                    ....,,,,,i1;   ");
+                Log.ColorInfo(color, "   :h;..       .,..;,1XBMMMMBXs,.,, .. :: ,.               ....,,,,,,ss.   ");
+                Log.ColorInfo(color, "    ih: ..    .;;;, ;;:s58A3i,..    ,. ,.:,,.             ...,,,,,:,s1,    ");
+                Log.ColorInfo(color, "    .s1,....   .,;sh,  ,iSAXs;.    ,.  ,,.i85            ...,,,,,,:i1;     ");
+                Log.ColorInfo(color, "     .rh: ...     rXG9XBBM#M#MHAX3hss13&&HHXr         .....,,,,,,,ih;      ");
+                Log.ColorInfo(color, "      .s5: .....    i598X&&A&AAAAAA&XG851r:       ........,,,,:,,sh;       ");
+                Log.ColorInfo(color, "      . ihr, ...  .         ..                    ........,,,,,;11:.       ");
+                Log.ColorInfo(color, "         ,s1i. ...  ..,,,..,,,.,,.,,.,..       ........,,.,,.;s5i.         ");
+                Log.ColorInfo(color, "          .:s1r,......................       ..............;shs,           ");
+                Log.ColorInfo(color, "          . .:shr:.  ....                 ..............,ishs.             ");
+                Log.ColorInfo(color, "              .,issr;,... ...........................,is1s;.               ");
+                Log.ColorInfo(color, "                 .,is1si;:,....................,:;ir1sr;,                  ");
+                Log.ColorInfo(color, "                    ..:isssssrrii;::::::;;iirsssssr;:..                    ");
+                Log.ColorInfo(color, "                         .,::iiirsssssssssrri;;:.                      ");
                 Log.Info(" ");
             }
         }
@@ -810,7 +874,7 @@ namespace RGuang.LogKit
         /// 测试打印 【Doge2】
         /// </summary>
         /// <param name="colorLog"></param>
-        public static void TestPrint_Doge2(ColorLog colorLog = ColorLog.DarkYellow)
+        public static void TestPrint_Doge2(Color color)
         {
 
             /***
@@ -830,17 +894,17 @@ namespace RGuang.LogKit
             {
 
                 Log.Info(" ");
-                Log.ColorInfo(colorLog, "  ░░░░░░░░░░░░░░░░░░░░░░░░▄░░  ");
-                Log.ColorInfo(colorLog, "  ░░░░░░░░░▐█░░░░░░░░░░░▄▀▒▌░  ");
-                Log.ColorInfo(colorLog, "  ░░░░░░░░▐▀▒█░░░░░░░░▄▀▒▒▒▐  ");
-                Log.ColorInfo(colorLog, "  ░░░░░░░▐▄▀▒▒▀▀▀▀▄▄▄▀▒▒▒▒▒▐  ");
-                Log.ColorInfo(colorLog, "  ░░░░░▄▄▀▒░▒▒▒▒▒▒▒▒▒█▒▒▄█▒▐  ");
-                Log.ColorInfo(colorLog, "  ░░░▄▀▒▒▒░░░▒▒▒░░░▒▒▒▀██▀▒▌  ");
-                Log.ColorInfo(colorLog, "  ░░▐▒▒▒▄▄▒▒▒▒░░░▒▒▒▒▒▒▒▀▄▒▒  ");
-                Log.ColorInfo(colorLog, "  ░░▌░░▌█▀▒▒▒▒▒▄▀█▄▒▒▒▒▒▒▒█▒▐  ");
-                Log.ColorInfo(colorLog, "  ░▐░░░▒▒▒▒▒▒▒▒▌██▀▒▒░░░▒▒▒▀▄  ");
-                Log.ColorInfo(colorLog, "  ░▌░▒▄██▄▒▒▒▒▒▒▒▒▒░░░░░░▒▒▒▒  ");
-                Log.ColorInfo(colorLog, "  ▀▒▀▐▄█▄█▌▄░▀▒▒░░░░░░░░░░▒▒▒  ");
+                Log.ColorInfo(color, "  ░░░░░░░░░░░░░░░░░░░░░░░░▄░░  ");
+                Log.ColorInfo(color, "  ░░░░░░░░░▐█░░░░░░░░░░░▄▀▒▌░  ");
+                Log.ColorInfo(color, "  ░░░░░░░░▐▀▒█░░░░░░░░▄▀▒▒▒▐  ");
+                Log.ColorInfo(color, "  ░░░░░░░▐▄▀▒▒▀▀▀▀▄▄▄▀▒▒▒▒▒▐  ");
+                Log.ColorInfo(color, "  ░░░░░▄▄▀▒░▒▒▒▒▒▒▒▒▒█▒▒▄█▒▐  ");
+                Log.ColorInfo(color, "  ░░░▄▀▒▒▒░░░▒▒▒░░░▒▒▒▀██▀▒▌  ");
+                Log.ColorInfo(color, "  ░░▐▒▒▒▄▄▒▒▒▒░░░▒▒▒▒▒▒▒▀▄▒▒  ");
+                Log.ColorInfo(color, "  ░░▌░░▌█▀▒▒▒▒▒▄▀█▄▒▒▒▒▒▒▒█▒▐  ");
+                Log.ColorInfo(color, "  ░▐░░░▒▒▒▒▒▒▒▒▌██▀▒▒░░░▒▒▒▀▄  ");
+                Log.ColorInfo(color, "  ░▌░▒▄██▄▒▒▒▒▒▒▒▒▒░░░░░░▒▒▒▒  ");
+                Log.ColorInfo(color, "  ▀▒▀▐▄█▄█▌▄░▀▒▒░░░░░░░░░░▒▒▒  ");
                 Log.Info(" ");
 
             }
@@ -851,7 +915,7 @@ namespace RGuang.LogKit
         /// 测试打印 【FUCK BUG】
         /// </summary>
         /// <param name="colorLog"></param>
-        public static void TestPrint_FuckBug(ColorLog colorLog = ColorLog.White)
+        public static void TestPrint_FuckBug(Color color)
         {
             /***
             *
@@ -869,15 +933,15 @@ namespace RGuang.LogKit
             {
 
                 Log.Info(" ");
-                Log.ColorInfo(colorLog, "   █████▒█    ██  ▄████▄   ██ ▄█▀       ██████╗ ██╗   ██╗ ██████╗");
-                Log.ColorInfo(colorLog, " ▓██   ▒ ██  ▓██▒▒██▀ ▀█   ██▄█▒        ██╔══██╗██║   ██║██╔════╝");
-                Log.ColorInfo(colorLog, " ▒████ ░▓██  ▒██░▒▓█    ▄ ▓███▄░        ██████╔╝██║   ██║██║  ███╗");
-                Log.ColorInfo(colorLog, " ░▓█▒  ░▓▓█  ░██░▒▓▓▄ ▄██▒▓██ █▄        ██╔══██╗██║   ██║██║   ██║");
-                Log.ColorInfo(colorLog, " ░▒█░   ▒▒█████▓ ▒ ▓███▀ ░▒██▒ █▄       ██████╔╝╚██████╔╝╚██████╔╝");
-                Log.ColorInfo(colorLog, "  ▒ ░   ░▒▓▒ ▒ ▒ ░ ░▒ ▒  ░▒ ▒▒ ▓▒       ╚═════╝  ╚═════╝  ╚═════╝");
-                Log.ColorInfo(colorLog, "  ░     ░░▒░ ░ ░   ░  ▒   ░ ░▒ ▒░");
-                Log.ColorInfo(colorLog, "  ░ ░    ░░░ ░ ░ ░        ░ ░░ ░");
-                Log.ColorInfo(colorLog, "           ░     ░ ░      ░  ░");
+                Log.ColorInfo(color, "   █████▒█    ██  ▄████▄   ██ ▄█▀       ██████╗ ██╗   ██╗ ██████╗");
+                Log.ColorInfo(color, " ▓██   ▒ ██  ▓██▒▒██▀ ▀█   ██▄█▒        ██╔══██╗██║   ██║██╔════╝");
+                Log.ColorInfo(color, " ▒████ ░▓██  ▒██░▒▓█    ▄ ▓███▄░        ██████╔╝██║   ██║██║  ███╗");
+                Log.ColorInfo(color, " ░▓█▒  ░▓▓█  ░██░▒▓▓▄ ▄██▒▓██ █▄        ██╔══██╗██║   ██║██║   ██║");
+                Log.ColorInfo(color, " ░▒█░   ▒▒█████▓ ▒ ▓███▀ ░▒██▒ █▄       ██████╔╝╚██████╔╝╚██████╔╝");
+                Log.ColorInfo(color, "  ▒ ░   ░▒▓▒ ▒ ▒ ░ ░▒ ▒  ░▒ ▒▒ ▓▒       ╚═════╝  ╚═════╝  ╚═════╝");
+                Log.ColorInfo(color, "  ░     ░░▒░ ░ ░   ░  ▒   ░ ░▒ ▒░");
+                Log.ColorInfo(color, "  ░ ░    ░░░ ░ ░ ░        ░ ░░ ░");
+                Log.ColorInfo(color, "           ░     ░ ░      ░  ░");
                 Log.Info(" ");
             }
 
@@ -887,7 +951,7 @@ namespace RGuang.LogKit
         /// 测试打印 【DaBiDou】
         /// </summary>
         /// <param name="colorLog"></param>
-        public static void TestPrint_DaBiDou(ColorLog colorLog = ColorLog.Blue)
+        public static void TestPrint_DaBiDou(Color color)
         {
             /***
              *                                         ,s555SB@@&                          
@@ -925,37 +989,37 @@ namespace RGuang.LogKit
 
             {
                 Log.Info(" ");
-                Log.ColorInfo(colorLog, "                                         ,s555SB@@&                          ");
-                Log.ColorInfo(colorLog, "                                      :9H####@@@@@Xi                        ");
-                Log.ColorInfo(colorLog, "                                     1@@@@@@@@@@@@@@8                       ");
-                Log.ColorInfo(colorLog, "                                   ,8@@@@@@@@@B@@@@@@8                      ");
-                Log.ColorInfo(colorLog, "                                  :B@@@@X3hi8Bs;B@@@@@Ah,                   ");
-                Log.ColorInfo(colorLog, "             ,8i                  r@@@B:     1S ,M@@@@@@#8;                 ");
-                Log.ColorInfo(colorLog, "            1AB35.i:               X@@8 .   SGhr ,A@@@@@@@@S                ");
-                Log.ColorInfo(colorLog, "            1@h31MX8                18Hhh3i .i3r ,A@@@@@@@@@5               ");
-                Log.ColorInfo(colorLog, "            ;@&i,58r5                 rGSS:     :B@@@@@@@@@@A               ");
-                Log.ColorInfo(colorLog, "             1#i  . 9i                 hX.  .: .5@@@@@@@@@@@1               ");
-                Log.ColorInfo(colorLog, "              sG1,  ,G53s.              9#Xi;hS5 3B@@@@@@@B1                ");
-                Log.ColorInfo(colorLog, "               .h8h.,A@@@MXSs,           #@H1:    3ssSSX@1                  ");
-                Log.ColorInfo(colorLog, "               s ,@@@@@@@@@@@@Xhi,       r#@@X1s9M8    .GA981               ");
-                Log.ColorInfo(colorLog, "               ,. rS8H#@@@@@@@@@@#HG51;.  .h31i;9@r    .8@@@@BS;i;          ");
-                Log.ColorInfo(colorLog, "                .19AXXXAB@@@@@@@@@@@@@@#MHXG893hrX#XGGXM@@@@@@@@@@MS        ");
-                Log.ColorInfo(colorLog, "                s@@MM@@@hsX#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&,      ");
-                Log.ColorInfo(colorLog, "              :GB@#3G@@Brs ,1GM@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@B,     ");
-                Log.ColorInfo(colorLog, "            .hM@@@#@@#MX 51  r;iSGAM@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@8     ");
-                Log.ColorInfo(colorLog, "          :3B@@@@@@@@@@@&9@h :Gs   .;sSXH@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@:    ");
-                Log.ColorInfo(colorLog, "      s&HA#@@@@@@@@@@@@@@M89A;.8S.       ,r3@@@@@@@@@@@@@@@@@@@@@@@@@@@r    ");
-                Log.ColorInfo(colorLog, "   ,13B@@@@@@@@@@@@@@@@@@@5 5B3 ;.         ;@@@@@@@@@@@@@@@@@@@@@@@@@@@i    ");
-                Log.ColorInfo(colorLog, "  5#@@#&@@@@@@@@@@@@@@@@@@9  .39:          ;@@@@@@@@@@@@@@@@@@@@@@@@@@@;    ");
-                Log.ColorInfo(colorLog, "  9@@@X:MM@@@@@@@@@@@@@@@#;    ;31.         H@@@@@@@@@@@@@@@@@@@@@@@@@@:    ");
-                Log.ColorInfo(colorLog, "   SH#@B9.rM@@@@@@@@@@@@@B       :.         3@@@@@@@@@@@@@@@@@@@@@@@@@@5    ");
-                Log.ColorInfo(colorLog, "     ,:.   9@@@@@@@@@@@#HB5                 .M@@@@@@@@@@@@@@@@@@@@@@@@@B    ");
-                Log.ColorInfo(colorLog, "           ,ssirhSM@&1;i19911i,.             s@@@@@@@@@@@@@@@@@@@@@@@@@@S   ");
-                Log.ColorInfo(colorLog, "              ,,,rHAri1h1rh&@#353Sh:          8@@@@@@@@@@@@@@@@@@@@@@@@@#:  ");
-                Log.ColorInfo(colorLog, "            .A3hH@#5S553&@@#h   i:i9S          #@@@@@@@@@@@@@@@@@@@@@@@@@A.");
-                Log.ColorInfo(colorLog, "");
-                Log.ColorInfo(colorLog, "");
-                Log.ColorInfo(colorLog, "    又看源码，看你妹妹呀！");
+                Log.ColorInfo(color, "                                         ,s555SB@@&                          ");
+                Log.ColorInfo(color, "                                      :9H####@@@@@Xi                        ");
+                Log.ColorInfo(color, "                                     1@@@@@@@@@@@@@@8                       ");
+                Log.ColorInfo(color, "                                   ,8@@@@@@@@@B@@@@@@8                      ");
+                Log.ColorInfo(color, "                                  :B@@@@X3hi8Bs;B@@@@@Ah,                   ");
+                Log.ColorInfo(color, "             ,8i                  r@@@B:     1S ,M@@@@@@#8;                 ");
+                Log.ColorInfo(color, "            1AB35.i:               X@@8 .   SGhr ,A@@@@@@@@S                ");
+                Log.ColorInfo(color, "            1@h31MX8                18Hhh3i .i3r ,A@@@@@@@@@5               ");
+                Log.ColorInfo(color, "            ;@&i,58r5                 rGSS:     :B@@@@@@@@@@A               ");
+                Log.ColorInfo(color, "             1#i  . 9i                 hX.  .: .5@@@@@@@@@@@1               ");
+                Log.ColorInfo(color, "              sG1,  ,G53s.              9#Xi;hS5 3B@@@@@@@B1                ");
+                Log.ColorInfo(color, "               .h8h.,A@@@MXSs,           #@H1:    3ssSSX@1                  ");
+                Log.ColorInfo(color, "               s ,@@@@@@@@@@@@Xhi,       r#@@X1s9M8    .GA981               ");
+                Log.ColorInfo(color, "               ,. rS8H#@@@@@@@@@@#HG51;.  .h31i;9@r    .8@@@@BS;i;          ");
+                Log.ColorInfo(color, "                .19AXXXAB@@@@@@@@@@@@@@#MHXG893hrX#XGGXM@@@@@@@@@@MS        ");
+                Log.ColorInfo(color, "                s@@MM@@@hsX#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&,      ");
+                Log.ColorInfo(color, "              :GB@#3G@@Brs ,1GM@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@B,     ");
+                Log.ColorInfo(color, "            .hM@@@#@@#MX 51  r;iSGAM@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@8     ");
+                Log.ColorInfo(color, "          :3B@@@@@@@@@@@&9@h :Gs   .;sSXH@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@:    ");
+                Log.ColorInfo(color, "      s&HA#@@@@@@@@@@@@@@M89A;.8S.       ,r3@@@@@@@@@@@@@@@@@@@@@@@@@@@r    ");
+                Log.ColorInfo(color, "   ,13B@@@@@@@@@@@@@@@@@@@5 5B3 ;.         ;@@@@@@@@@@@@@@@@@@@@@@@@@@@i    ");
+                Log.ColorInfo(color, "  5#@@#&@@@@@@@@@@@@@@@@@@9  .39:          ;@@@@@@@@@@@@@@@@@@@@@@@@@@@;    ");
+                Log.ColorInfo(color, "  9@@@X:MM@@@@@@@@@@@@@@@#;    ;31.         H@@@@@@@@@@@@@@@@@@@@@@@@@@:    ");
+                Log.ColorInfo(color, "   SH#@B9.rM@@@@@@@@@@@@@B       :.         3@@@@@@@@@@@@@@@@@@@@@@@@@@5    ");
+                Log.ColorInfo(color, "     ,:.   9@@@@@@@@@@@#HB5                 .M@@@@@@@@@@@@@@@@@@@@@@@@@B    ");
+                Log.ColorInfo(color, "           ,ssirhSM@&1;i19911i,.             s@@@@@@@@@@@@@@@@@@@@@@@@@@S   ");
+                Log.ColorInfo(color, "              ,,,rHAri1h1rh&@#353Sh:          8@@@@@@@@@@@@@@@@@@@@@@@@@#:  ");
+                Log.ColorInfo(color, "            .A3hH@#5S553&@@#h   i:i9S          #@@@@@@@@@@@@@@@@@@@@@@@@@A.");
+                Log.ColorInfo(color, "");
+                Log.ColorInfo(color, "");
+                Log.ColorInfo(color, "    又看源码，看你妹妹呀！");
                 Log.Info(" ");
 
 
@@ -966,48 +1030,31 @@ namespace RGuang.LogKit
 
         #region public static【 Log、Warn、Error、StackTrace】
         #region Info
-        /// <summary>
-        /// 打印普通日志
-        /// </summary>
-        /// <param name="msg">要打印的内容</param>
-        /// <param name="args">格式化的参数</param>
         public static void Info(string msg, params object[] args)
         {
             if ((Cfg.LogLevel & LoggerLevel.Info) == 0) return;
 
             msg = DecorateLog(string.Format(msg, args), Cfg.EnableTrace);
-            Logger.Info(msg);
+            Logger.Info(msg, RGuang.LogKit.Color.Gray);
             if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
             {
                 WriteToFile(msg);
             }
         }
-        /// <summary>
-        /// 打印普通日志
-        /// </summary>
-        /// <param name="obj">要打印的内容</param>
         public static void Info(object obj)
         {
             if ((Cfg.LogLevel & LoggerLevel.Info) == 0) return;
 
             string msg = DecorateLog(obj.ToString(), Cfg.EnableTrace);
-            Logger.Info(msg);
+            Logger.Info(msg, RGuang.LogKit.Color.Gray);
             if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
             {
                 WriteToFile(msg);
             }
         }
-
-        /// <summary>
-        /// 打印带颜色的普通日志
-        /// </summary>
-        /// <param name="color">设置内容颜色</param>
-        /// <param name="msg">要打印的内容</param>
-        /// <param name="args">格式化的参数</param>
-        public static void ColorInfo(ColorLog color, string msg, params object[] args)
+        public static void ColorInfo(RGuang.LogKit.Color color, string msg, params object[] args)
         {
             if ((Cfg.LogLevel & LoggerLevel.Info) == 0) return;
-
             msg = DecorateLog(string.Format(msg, args), Cfg.EnableTrace);
             Logger.Info(msg, color);
             if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
@@ -1015,12 +1062,49 @@ namespace RGuang.LogKit
                 WriteToFile(msg);
             }
         }
-        /// <summary>
-        /// 打印带颜色的普通日志
-        /// </summary>
-        /// <param name="color">设置内容颜色</param>
-        /// <param name="obj">要打印的内容</param>
-        public static void ColorInfo(ColorLog color, object obj)
+        public static void ColorInfo(UnityEngine.Color color, string msg, params object[] args)
+        {
+            if ((Cfg.LogLevel & LoggerLevel.Info) == 0) return;
+            msg = DecorateLog(string.Format(msg, args), Cfg.EnableTrace);
+            Logger.Info(msg, color);
+            if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
+            {
+                WriteToFile(msg);
+            }
+        }
+        public static void ColorInfo(System.ConsoleColor color, string msg, params object[] args)
+        {
+            if ((Cfg.LogLevel & LoggerLevel.Info) == 0) return;
+            msg = DecorateLog(string.Format(msg, args), Cfg.EnableTrace);
+            Logger.Info(msg, color);
+            if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
+            {
+                WriteToFile(msg);
+            }
+        }
+        public static void ColorInfo(RGuang.LogKit.Color color, object obj)
+        {
+            if ((Cfg.LogLevel & LoggerLevel.Info) == 0) return;
+
+            string msg = DecorateLog(obj.ToString(), Cfg.EnableTrace);
+            Logger.Info(msg, color);
+            if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
+            {
+                WriteToFile(msg);
+            }
+        }
+        public static void ColorInfo(UnityEngine.Color color, object obj)
+        {
+            if ((Cfg.LogLevel & LoggerLevel.Info) == 0) return;
+
+            string msg = DecorateLog(obj.ToString(), Cfg.EnableTrace);
+            Logger.Info(msg, color);
+            if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
+            {
+                WriteToFile(msg);
+            }
+        }
+        public static void ColorInfo(System.ConsoleColor color, object obj)
         {
             if ((Cfg.LogLevel & LoggerLevel.Info) == 0) return;
 
@@ -1034,46 +1118,29 @@ namespace RGuang.LogKit
         #endregion
 
         #region Debug
-        /// <summary>
-        /// 打印调试日志
-        /// </summary>
-        /// <param name="msg">要打印的内容</param>
-        /// <param name="args">格式化的参数</param>
         public static void Debug(string msg, params object[] args)
         {
             if ((Cfg.LogLevel & LoggerLevel.Debug) == 0) return;
 
             msg = DecorateLog(string.Format(msg, args), Cfg.EnableTrace);
-            Logger.Debug(msg);
+            Logger.Debug(msg, RGuang.LogKit.Color.Gray);
             if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
             {
                 WriteToFile(msg);
             }
         }
-
-        /// <summary>
-        /// 打印调试日志
-        /// </summary>
-        /// <param name="obj">要打印的内容</param>
         public static void Debug(object obj)
         {
             if ((Cfg.LogLevel & LoggerLevel.Debug) == 0) return;
 
             string msg = DecorateLog(obj.ToString(), Cfg.EnableTrace);
-            Logger.Debug(msg);
+            Logger.Debug(msg, RGuang.LogKit.Color.Gray);
             if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
             {
                 WriteToFile(msg);
             }
         }
-
-        /// <summary>
-        /// 打印带颜色的调试日志
-        /// </summary>
-        /// <param name="color">设置内容颜色</param>
-        /// <param name="msg">要打印的内容</param>
-        /// <param name="args">格式化的参数</param>
-        public static void ColorDebug(ColorLog color, string msg, params object[] args)
+        public static void ColorDebug(RGuang.LogKit.Color color, string msg, params object[] args)
         {
             if ((Cfg.LogLevel & LoggerLevel.Debug) == 0) return;
 
@@ -1084,13 +1151,51 @@ namespace RGuang.LogKit
                 WriteToFile(msg);
             }
         }
+        public static void ColorDebug(UnityEngine.Color color, string msg, params object[] args)
+        {
+            if ((Cfg.LogLevel & LoggerLevel.Debug) == 0) return;
 
-        /// <summary>
-        /// 打印带颜色的调试日志
-        /// </summary>
-        /// <param name="color">设置内容颜色</param>
-        /// <param name="obj">要打印的内容</param>
-        public static void ColorDebug(ColorLog color, object obj)
+            msg = DecorateLog(string.Format(msg, args), Cfg.EnableTrace);
+            Logger.Debug(msg, color);
+            if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
+            {
+                WriteToFile(msg);
+            }
+        }
+        public static void ColorDebug(System.ConsoleColor color, string msg, params object[] args)
+        {
+            if ((Cfg.LogLevel & LoggerLevel.Debug) == 0) return;
+
+            msg = DecorateLog(string.Format(msg, args), Cfg.EnableTrace);
+            Logger.Debug(msg, color);
+            if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
+            {
+                WriteToFile(msg);
+            }
+        }
+        public static void ColorDebug(RGuang.LogKit.Color color, object obj)
+        {
+            if ((Cfg.LogLevel & LoggerLevel.Debug) == 0) return;
+
+            string msg = DecorateLog(obj.ToString(), Cfg.EnableTrace);
+            Logger.Debug(msg, color);
+            if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
+            {
+                WriteToFile(msg);
+            }
+        }
+        public static void ColorDebug(UnityEngine.Color color, object obj)
+        {
+            if ((Cfg.LogLevel & LoggerLevel.Debug) == 0) return;
+
+            string msg = DecorateLog(obj.ToString(), Cfg.EnableTrace);
+            Logger.Debug(msg, color);
+            if (Cfg.LoggerType.Equals(LoggerType.Console) && Cfg.EnableSave)
+            {
+                WriteToFile(msg);
+            }
+        }
+        public static void ColorDebug(System.ConsoleColor color, object obj)
         {
             if ((Cfg.LogLevel & LoggerLevel.Debug) == 0) return;
 
@@ -1104,11 +1209,6 @@ namespace RGuang.LogKit
         #endregion
 
         #region Warn
-        /// <summary>
-        /// 打印警告日志
-        /// </summary>
-        /// <param name="msg">要打印的内容</param>
-        /// <param name="args">格式化的参数</param>
         public static void Warn(string msg, params object[] args)
         {
             if ((Cfg.LogLevel & LoggerLevel.Warn) == 0) return;
@@ -1120,10 +1220,6 @@ namespace RGuang.LogKit
                 WriteToFile(msg);
             }
         }
-        /// <summary>
-        /// 打印警告日志
-        /// </summary>
-        /// <param name="obj">要打印的内容</param>
         public static void Warn(object obj)
         {
             if ((Cfg.LogLevel & LoggerLevel.Warn) == 0) return;
@@ -1138,11 +1234,6 @@ namespace RGuang.LogKit
         #endregion
 
         #region Error
-        /// <summary>
-        /// 打印错误日志
-        /// </summary>
-        /// <param name="msg">要打印的内容</param>
-        /// <param name="args">格式化的参数</param>
         public static void Error(string msg, params object[] args)
         {
             if ((Cfg.LogLevel & LoggerLevel.Error) == 0) return;
@@ -1154,10 +1245,6 @@ namespace RGuang.LogKit
                 WriteToFile(msg);
             }
         }
-        /// <summary>
-        /// 打印错误日志
-        /// </summary>
-        /// <param name="obj">要打印的内容</param>
         public static void Error(object obj)
         {
             if ((Cfg.LogLevel & LoggerLevel.Error) == 0) return;
@@ -1275,7 +1362,6 @@ namespace RGuang.LogKit
 
         }
         #endregion
-
 
 
 

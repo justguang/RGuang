@@ -1,7 +1,9 @@
 {
     "name": "RGuang.LogKit",
     "rootNamespace": "",
-    "references": [],
+    "references": [
+        "GUID:a27425b0ae6002d45803927b079c3d2d"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -80,39 +80,40 @@ namespace CardGame
             RGuang.LogKit.Log.InitSetting(cfg);
             //RGuang.LogKit.Log.InitSetting();// 日志文件保存路径： "D:\\Program Files\\Unity Editor\\2021.3.44f1c1\\Editor\\RGuangLog\\"
 
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Gray, $" ↓↓↓RGuang.Info 日志初始化Start↓↓↓ 时间=>{DateTime.Now.ToString("yyyy-MM-dd.HH")}");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Cyan, cfg.ToString());
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Gray, $" ↓↓↓RGuang.Info 日志初始化Start↓↓↓ 时间=>{DateTime.Now.ToString("yyyy-MM-dd.HH")}");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Cyan, cfg.ToString());
 
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Gray, " 日志已启用 [Info] 等级 ");
-            RGuang.LogKit.Log.ColorDebug(RGuang.LogKit.ColorLog.Gray, " 日志已启用 [Debug] 等级 ");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Gray, " 日志已启用 [Info] 等级 ");
+            RGuang.LogKit.Log.ColorDebug(RGuang.LogKit.Color.Gray, " 日志已启用 [Debug] 等级 ");
             RGuang.LogKit.Log.Warn(" 日志已启用 [Warn] 等级 ");
             RGuang.LogKit.Log.Error(" 日志已启用 [Error] 等级 ");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Gray, "---------------- 分割线 ----------------------------");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Gray, "---------------- 分割线 ----------------------------");
 
 
-            RGuang.LogKit.Log.TestPrint_Miku();
-            RGuang.LogKit.Log.TestPrint_Doge2();
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Gray, "---------------- 分割线 ----------------------------");
+            RGuang.LogKit.Log.TestPrint_Miku(RGuang.LogKit.Color.DarkRed);
+            RGuang.LogKit.Log.TestPrint_Doge2(RGuang.LogKit.Color.DarkGreen);
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Gray, "---------------- 分割线 ----------------------------");
 
 
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.White, " -- 白 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Gray, "-- 灰 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Black, "-- 黑 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Red, "-- 红 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Green, "-- 绿 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Blue, "-- 蓝 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Yellow, "-- 黄 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Cyan, "-- 青 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Magenta, "-- 紫 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Gray, "---------------- 分割线 ----------------------------");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkGray, "-- 暗灰 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkRed, "-- 暗红 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkGreen, "-- 暗绿 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkBlue, "-- 暗蓝 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkYellow, "-- 暗黄 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkCyan, "-- 暗青 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.DarkMagenta, "-- 暗紫 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.ColorLog.Gray, $" ↑↑↑ RGuang.Info 日志初始化End↑↑↑  时间=>{DateTime.Now.ToString("yyyy-MM-dd.HH")}");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.White, " -- 白 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Gray, "-- 灰 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Black, "-- 黑 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Red, "-- 红 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Green, "-- 绿 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Blue, "-- 蓝 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Yellow, "-- 黄 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Cyan, "-- 青 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Magenta, "-- 紫 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Gray, "---------------- 分割线 ----------------------------");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkGray, "-- 暗灰 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkRed, "-- 暗红 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkGreen, "-- 暗绿 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkBlue, "-- 暗蓝 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkYellow, "-- 暗黄 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkCyan, "-- 暗青 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkMagenta, "-- 暗紫 --");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Gray, $" ↑↑↑ RGuang.Info 日志初始化End↑↑↑  时间=>{DateTime.Now.ToString("yyyy-MM-dd.HH")}");
+
 
 
             //RGuang.ExcelKit.Example.Item item = null;
@@ -172,7 +173,7 @@ namespace CardGame
             //style_createdCount.normal.textColor = new Color(0.30f, 0.30f, 0.80f);//Blue
             //style_createdCount.normal.textColor = new Color(0.60f, 0.60f, 0.0f);//DarkYellow
             //style_createdCount.normal.textColor = new Color(0.0f, 0.60f, 0.60f);//DarkCyan
-            style_saveFileDirPath.normal.textColor = new Color(0.0f, 0.50f, 0.70f);
+            style_saveFileDirPath.normal.textColor = new UnityEngine.Color(0.0f, 0.50f, 0.70f);
             style_saveFileDirPath.fontSize = 13;
 
             if (EditorApplication.isPlayingOrWillChangePlaymode == true)

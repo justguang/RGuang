@@ -295,6 +295,12 @@ namespace RGuang.LogKit
         /// <returns></returns>
         public string Format(string msg) => string.Format("<color=#{0:X2}{1:X2}{2:X2}>{3}</color>", (int)(R * 255), (int)(G * 255), (int)(B * 255), msg);
         /// <summary>
+        /// 装饰指定对象的颜色
+        /// </summary>
+        /// <param name="obj">指定对象</param>
+        /// <returns></returns>
+        public string Format(object obj) => string.Format("<color=#{0:X2}{1:X2}{2:X2}>{3}</color>", (int)(R * 255), (int)(G * 255), (int)(B * 255), obj.ToString());
+        /// <summary>
         /// 重写的ToString方法
         /// </summary>
         public override string ToString() => string.Format("R:{0},G:{1},B:{2},A:{3}", R, G, B, A);
@@ -306,6 +312,14 @@ namespace RGuang.LogKit
         /// <param name="color">指定颜色</param>
         /// <returns></returns>
         public static string Format(string msg, RGuang.LogKit.Color color) => string.Format("<color=#{0:X2}{1:X2}{2:X2}>{3}</color>", (int)(color.R * 255), (int)(color.G * 255), (int)(color.B * 255), msg);
+
+        /// <summary>
+        /// 将指定对象显示为指定颜色
+        /// </summary>
+        /// <param name="obj">指定对象</param>
+        /// <param name="color">指定颜色</param>
+        /// <returns></returns>
+        public static string Format(object obj, RGuang.LogKit.Color color) => string.Format("<color=#{0:X2}{1:X2}{2:X2}>{3}</color>", (int)(color.R * 255), (int)(color.G * 255), (int)(color.B * 255), obj.ToString());
         /// <summary>
         /// 将指定字符串显示为指定颜色
         /// </summary>
@@ -313,6 +327,13 @@ namespace RGuang.LogKit
         /// <param name="color">指定颜色</param>
         /// <returns></returns>
         public static string Format(string msg, UnityEngine.Color color) => string.Format("<color=#{0:X2}{1:X2}{2:X2}>{3}</color>", (int)(color.r * 255), (int)(color.g * 255), (int)(color.b * 255), msg);
+        /// <summary>
+        /// 将指定对象显示为指定颜色
+        /// </summary>
+        /// <param name="obj">指定对象</param>
+        /// <param name="color">指定颜色</param>
+        /// <returns></returns>
+        public static string Format(object obj, UnityEngine.Color color) => string.Format("<color=#{0:X2}{1:X2}{2:X2}>{3}</color>", (int)(color.r * 255), (int)(color.g * 255), (int)(color.b * 255), obj.ToString());
         /// <summary>
         /// 类型转换 UnityEngine.Color => RGuang.LogKit.Color
         /// </summary>

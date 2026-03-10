@@ -110,7 +110,8 @@ namespace RGuang.LogKit
             RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkYellow, "-- 暗黄 --");
             RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkCyan, "-- 暗青 --");
             RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkMagenta, "-- 暗紫 --");
-            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Gray, $" ↑↑↑ RGuang.Info 日志初始化End↑↑↑  时间=>{DateTime.Now.ToString("yyyy-MM-dd.HH")}");
+            RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Gray, $" ↑↑↑ RGuang.Info {RGuang.LogKit.Color.Cyan.Format("日志")}初始化End↑↑↑  {RGuang.LogKit.Color.Format("时间", Color.DarkYellow)}=>{DateTime.Now.ToString("yyyy-MM-dd.HH")}");
+
 
 
             UnityEngine.Debug.Log("UnityEngine.Debug.Log");

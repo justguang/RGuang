@@ -10,6 +10,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Runtime.ExceptionServices;
+using System.Security;
 using System.Text;
 using System.Threading;
 using UnityEngine;
@@ -287,9 +288,42 @@ namespace RGuang.LogKit
         /// </summary>
         /// <returns></returns>
         public string ToHex() => string.Format("{0:X2}{1:X2}{2:X2}{3:X2}", (int)(R * 255), (int)(G * 255), (int)(B * 255), (int)(A * 255));
+        /// <summary>
+        /// 装饰指定字符串的颜色
+        /// </summary>
+        /// <param name="msg">指定字符串</param>
+        /// <returns></returns>
+        public string Format(string msg) => string.Format("<color=#{0:X2}{1:X2}{2:X2}>{3}</color>", (int)(R * 255), (int)(G * 255), (int)(B * 255), msg);
+        /// <summary>
+        /// 重写的ToString方法
+        /// </summary>
         public override string ToString() => string.Format("R:{0},G:{1},B:{2},A:{3}", R, G, B, A);
 
+        /// <summary>
+        /// 将指定字符串显示为指定颜色
+        /// </summary>
+        /// <param name="msg">指定字符串</param>
+        /// <param name="color">指定颜色</param>
+        /// <returns></returns>
+        public static string Format(string msg, RGuang.LogKit.Color color) => string.Format("<color=#{0:X2}{1:X2}{2:X2}>{3}</color>", (int)(color.R * 255), (int)(color.G * 255), (int)(color.B * 255), msg);
+        /// <summary>
+        /// 将指定字符串显示为指定颜色
+        /// </summary>
+        /// <param name="msg">指定字符串</param>
+        /// <param name="color">指定颜色</param>
+        /// <returns></returns>
+        public static string Format(string msg, UnityEngine.Color color) => string.Format("<color=#{0:X2}{1:X2}{2:X2}>{3}</color>", (int)(color.r * 255), (int)(color.g * 255), (int)(color.b * 255), msg);
+        /// <summary>
+        /// 类型转换 UnityEngine.Color => RGuang.LogKit.Color
+        /// </summary>
         public static Color Convert(UnityEngine.Color color) => new Color(color.r, color.g, color.b, color.a);
+        /// <summary>
+        /// 类型转换 RGuang.LogKit.Color => UnityEngine.Color
+        /// </summary>
+        public static UnityEngine.Color Convert(Color color) => new UnityEngine.Color(color.r, color.g, color.b, color.a);
+        /// <summary>
+        /// 类型转换 ConsoleColor => RGuang.LogKit.Color 
+        /// </summary>
         public static Color Convert(ConsoleColor color)
         {
             switch (color)

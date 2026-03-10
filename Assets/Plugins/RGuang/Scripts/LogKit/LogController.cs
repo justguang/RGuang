@@ -80,7 +80,7 @@ namespace RGuang.LogKit
             RGuang.LogKit.Log.InitSetting(cfg);
 
             RGuang.LogKit.Log.ColorInfo(Color.Gray, $" ↓↓↓RGuang.Info 日志初始化Start↓↓↓ 时间=>{DateTime.Now.ToString("yyyy-MM-dd.HH")}");
-            RGuang.LogKit.Log.ColorInfo(Color.Cyan, cfg.ToString());
+            RGuang.LogKit.Log.Info(cfg.ToString());
 
             RGuang.LogKit.Log.ColorInfo(Color.Gray, " 日志已启用 [Info] 等级 ");
             RGuang.LogKit.Log.ColorDebug(Color.Gray, " 日志已启用 [Debug] 等级 ");

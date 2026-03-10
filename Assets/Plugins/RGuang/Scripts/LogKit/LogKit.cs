@@ -521,7 +521,7 @@ namespace RGuang.LogKit
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append($"LanguageCode[{LanguageCode}], NativeLanguage[{NativeLanguage}]. 日志类型 [{LoggerType}]");
+            sb.Append($"LanguageCode[{RGuang.LogKit.Color.Format(LanguageCode, RGuang.LogKit.Color.Cyan)}], NativeLanguage[{RGuang.LogKit.Color.Format(NativeLanguage, RGuang.LogKit.Color.Cyan)}]. 日志类型 [{RGuang.LogKit.Color.Format(LoggerType.ToString(), RGuang.LogKit.Color.White)}]");
             sb.Append($"\n日志启用等级：");
             if ((LogLevel & LoggerLevel.Info) != 0)
                 sb.Append("Info、");
@@ -538,7 +538,7 @@ namespace RGuang.LogKit
             sb.Append($"\n日志内容前缀标记 [{LogPrefix}]");
             sb.Append($"\n日志前缀与具体内容分割符号 [{LogSeparate}]");
             sb.Append($"\n日志是否保存到日志文件 [{EnableSave}]");
-            sb.Append($"\n日志文件保存路径 [{SavePath}]");
+            sb.Append($"\n日志文件保存路径 [{RGuang.LogKit.Color.Format(SavePath, RGuang.LogKit.Color.Green)}]");
             sb.Append($"\n日志保存的文件名 [{LanguageCode + DateTime.UtcNow.ToLocalTime().ToString("yyyy-MM-dd.HH@") + SaveName}]");
 
             return sb.ToString();

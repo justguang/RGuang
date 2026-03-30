@@ -1,3 +1,4 @@
+#if UNITY_2019_1_OR_NEWER
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -13,22 +14,27 @@ namespace CardGame.IUtility
     [System.Serializable]
     public sealed class PoolableInfo
     {
+        [Tooltip("对象池名，如果不设置，则默认为预制体名")]
         public string PoolName;
+        [Tooltip("预制体名，不可为空")]
         public GameObject Prefab;
-        public uint Capacity = GameObjectPool.DefaultCapacity;
+        [Tooltip("默认池容量")]
+        public int Capacity = RGuang.Kit.GameObjectPool.DefaultCapacity;
+        [Tooltip("闲置对象自动释放时间【秒】"), Range(60, 1800)]
+        public int ReleaseTime = RGuang.Kit.GameObjectPool.DefaultReleaseTime;
     }
 
     [DisallowMultipleComponent]
     public sealed class GameObjectPoolManager : RGuang.Kit.MonoSingleton<GameObjectPoolManager>
     {
         /**  ---  默认池容量  ---  */
-        [SerializeField] private uint m_defaultPoolCapacity = GameObjectPool.DefaultCapacity;
+        [SerializeField] private int m_defaultPoolCapacity = GameObjectPool.DefaultCapacity;
         /**  ---  检测池溢出  ---  */
         [SerializeField] private bool m_checkPoolOverflow;
         /**  ---  自动释放池中闲置对象信息  --- */
         [SerializeField] private float m_releaseInactiveTimer = 0;
         [SerializeField] private bool m_enableReleaseIdle = false;
-        [SerializeField] private uint m_releaseIdleInterval = 120;
+        [SerializeField] private int m_releaseIdleInterval = 120;
 
 
         [SerializeField] private OptionalInspector<PoolableInfo[]> PoolableInfo = new OptionalInspector<PoolableInfo[]>();
@@ -53,7 +59,7 @@ namespace CardGame.IUtility
                 {
                     var data = PoolableInfo.Value[i];
                     if (data.Prefab == null) continue;
-                    CreatePool(data.Prefab, null, data.PoolName, data.Capacity);
+                    CreatePool(data.Prefab, null, data.PoolName, data.Capacity, data.ReleaseTime);
                 }
             }
         }
@@ -68,7 +74,7 @@ namespace CardGame.IUtility
                     m_releaseInactiveTimer -= m_releaseIdleInterval;
                     for (int i = 0; i < m_pools.Count; i++)
                     {
-                        m_pools[i].ClearIdle();
+                        m_pools[i].CheckReleaseIdleObj();
                     }
                 }
             }
@@ -96,10 +102,11 @@ namespace CardGame.IUtility
             }
             m_pools.Clear();
 
+            System.GC.SuppressFinalize(this);
         }
         #endregion
 
-        private GameObjectPool CreatePool(GameObject obj, Transform parentRoot = null, string poolName = null, uint capacity = GameObjectPool.DefaultCapacity, uint releaseIdleInterval = 120)
+        private GameObjectPool CreatePool(GameObject obj, Transform parentRoot = null, string poolName = null, int capacity = GameObjectPool.DefaultCapacity, int releaseIdleInterval = GameObjectPool.DefaultReleaseTime)
         {
             if (obj == null) return null;
             if (string.IsNullOrWhiteSpace(poolName)) poolName = obj.name;
@@ -130,7 +137,7 @@ namespace CardGame.IUtility
             }
 
             m_pools.Add(pool);
-            pool.InitPool(obj, parentRoot, poolName, capacity);
+            pool.InitPool(obj, parentRoot, poolName, capacity, releaseIdleInterval);
             return pool;
         }
 
@@ -228,9 +235,9 @@ namespace CardGame.IUtility
 
         #region GUILabel
         private readonly GUIContent label_defaultPoolCapacity = new GUIContent("默认池容量");
-        private readonly GUIContent label_checkPoolOverflow = new GUIContent("检测池溢出");
-        private readonly GUIContent label_enableReleaseIdle = new GUIContent("启用自动释放池中闲置对象");
-        private readonly GUIContent label_releaseIdleInterval = new GUIContent("自动释放池中闲置对象周期(秒)");
+        private readonly GUIContent label_checkPoolOverflow = new GUIContent("是否检测池溢出");
+        private readonly GUIContent label_enableReleaseIdle = new GUIContent("启用检测闲置对象");
+        private readonly GUIContent label_releaseIdleInterval = new GUIContent("检测闲置对象时间(秒)");
         private readonly GUIContent label_PoolableInfo = new GUIContent("配置可池化信息");
         private readonly GUIContent label_pools = new GUIContent("所有已创建对象池");
         #endregion
@@ -246,8 +253,8 @@ namespace CardGame.IUtility
                 m_enableReleaseIdle.boolValue = EditorGUILayout.Toggle(label_enableReleaseIdle, m_enableReleaseIdle.boolValue);
                 if (m_enableReleaseIdle.boolValue == true)
                 {
-                    m_releaseIdleInterval.intValue = EditorGUILayout.IntSlider(label_releaseIdleInterval, m_releaseIdleInterval.intValue, 30, 180);
-                    EditorGUILayout.LabelField("自动释放池中闲置对象计时(秒)", m_releaseInactiveTimer.floatValue.ToString("f0"));
+                    m_releaseIdleInterval.intValue = EditorGUILayout.IntSlider(label_releaseIdleInterval, m_releaseIdleInterval.intValue, 30, 600);
+                    EditorGUILayout.LabelField("检测闲置对象计时(秒)", m_releaseInactiveTimer.floatValue.ToString("f0"));
                 }
 
 
@@ -277,4 +284,6 @@ namespace CardGame.IUtility
 #endif
 
 }
+#endif
+
 

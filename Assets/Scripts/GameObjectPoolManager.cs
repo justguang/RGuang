@@ -1,4 +1,3 @@
-#if UNITY_2019_1_OR_NEWER
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -18,24 +17,16 @@ namespace CardGame.IUtility
         public string PoolName;
         [Tooltip("预制体名，不可为空")]
         public GameObject Prefab;
-        [Tooltip("默认池容量")]
+        [Tooltip("默认池容量"), Range(GameObjectPool.MinCapacity, GameObjectPool.MaxCapacity)]
         public int Capacity = RGuang.Kit.GameObjectPool.DefaultCapacity;
-        [Tooltip("闲置对象自动释放时间【秒】"), Range(60, 1800)]
-        public int ReleaseTime = RGuang.Kit.GameObjectPool.DefaultReleaseTime;
+        [Tooltip("自动释放闲置对象")] public bool AutoReleaseIdle = true;
+        [Tooltip("闲置对象自动释放时间【秒】"), Range(GameObjectPool.MinReleaseInterval, GameObjectPool.MaxReleaseInterval)]
+        public int ReleaseTime = RGuang.Kit.GameObjectPool.DefaultReleaseInterval;
     }
 
     [DisallowMultipleComponent]
     public sealed class GameObjectPoolManager : RGuang.Kit.MonoSingleton<GameObjectPoolManager>
     {
-        /**  ---  默认池容量  ---  */
-        [SerializeField] private int m_defaultPoolCapacity = GameObjectPool.DefaultCapacity;
-        /**  ---  检测池溢出  ---  */
-        [SerializeField] private bool m_checkPoolOverflow;
-        /**  ---  自动释放池中闲置对象信息  --- */
-        [SerializeField] private float m_releaseInactiveTimer = 0;
-        [SerializeField] private bool m_enableReleaseIdle = false;
-        [SerializeField] private int m_releaseIdleInterval = 120;
-
 
         [SerializeField] private OptionalInspector<PoolableInfo[]> PoolableInfo = new OptionalInspector<PoolableInfo[]>();
 
@@ -49,9 +40,6 @@ namespace CardGame.IUtility
         private void Awake()
         {
             _instance = this;
-#if UNITY_EDITOR
-            m_checkPoolOverflow = true;
-#endif
 
             if (PoolableInfo.Value != null)
             {
@@ -59,26 +47,11 @@ namespace CardGame.IUtility
                 {
                     var data = PoolableInfo.Value[i];
                     if (data.Prefab == null) continue;
-                    CreatePool(data.Prefab, null, data.PoolName, data.Capacity, data.ReleaseTime);
+                    CreatePool(data.Prefab, null, data.PoolName, data.AutoReleaseIdle, data.ReleaseTime);
                 }
             }
         }
 
-        private void Update()
-        {
-            if (m_enableReleaseIdle)
-            {
-                m_releaseInactiveTimer += Time.deltaTime;
-                if (m_releaseInactiveTimer >= m_releaseIdleInterval)
-                {
-                    m_releaseInactiveTimer -= m_releaseIdleInterval;
-                    for (int i = 0; i < m_pools.Count; i++)
-                    {
-                        m_pools[i].CheckReleaseIdleObj();
-                    }
-                }
-            }
-        }
 
         protected override void OnDestroy()
         {
@@ -87,17 +60,14 @@ namespace CardGame.IUtility
             for (int i = 0; i < m_pools.Count; i++)
             {
                 var data = m_pools[i];
-                if (m_checkPoolOverflow)
-                {
-                    Debug.LogWarning($" >>> [{data.PoolName}] 池数据：\n" +
-                        $"池子创建时间[{new DateTime(data.CreatedPoolTime)}]\n" +
-                        $"池子配置容量[{data.ConfigCapacity}]\n" +
-                        $"已创建的对象数量[{data.CreatedCount}]\n" +
-                        $"正在使用的对象数量[{data.UseCount}]\n" +
-                        $"闲置的对象数量[{data.IdleCount}]\n" +
-                        $"溢出数量[{data.OverflowCount}]\n" +
-                        $"自动释放闲置的资源数[{data.ReleaseIdleCount}]。");
-                }
+                Debug.LogWarning($" >>> [{data.PoolName}] 池数据：\n" +
+                    $"池子创建时间[{new DateTime(data.CreatedPoolTime)}]\n" +
+                    $"池子配置容量[{data.ConfigCapacity}]\n" +
+                    $"已创建的对象数量[{data.CreatedCount}]\n" +
+                    $"正在使用的对象数量[{data.UseCount}]\n" +
+                    $"闲置的对象数量[{data.IdleCount}]\n" +
+                    $"溢出数量[{data.OverflowCount}]\n" +
+                    $"释放闲置的资源数[{data.ReleaseIdleCount}]。");
                 data.DisposePool();
             }
             m_pools.Clear();
@@ -106,7 +76,7 @@ namespace CardGame.IUtility
         }
         #endregion
 
-        private GameObjectPool CreatePool(GameObject obj, Transform parentRoot = null, string poolName = null, int capacity = GameObjectPool.DefaultCapacity, int releaseIdleInterval = GameObjectPool.DefaultReleaseTime)
+        private GameObjectPool CreatePool(GameObject obj, Transform parentRoot = null, string poolName = null, bool autoReleaseIdle = false, int capacity = GameObjectPool.DefaultCapacity, int releaseIdleInterval = GameObjectPool.DefaultReleaseInterval)
         {
             if (obj == null) return null;
             if (string.IsNullOrWhiteSpace(poolName)) poolName = obj.name;
@@ -137,7 +107,7 @@ namespace CardGame.IUtility
             }
 
             m_pools.Add(pool);
-            pool.InitPool(obj, parentRoot, poolName, capacity, releaseIdleInterval);
+            pool.InitPool(obj, poolName, capacity, autoReleaseIdle, releaseIdleInterval);
             return pool;
         }
 
@@ -145,7 +115,7 @@ namespace CardGame.IUtility
         public GameObjectPool GetPool(GameObject prefab)
         {
             var pool = m_pools.Find(p => p.Prefab.Equals(prefab));
-            if (pool == null) pool = CreatePool(prefab, capacity: m_defaultPoolCapacity);
+            if (pool == null) pool = CreatePool(prefab, null, string.Empty, true, GameObjectPool.DefaultCapacity, GameObjectPool.DefaultReleaseInterval);
 
             return pool;
         }
@@ -170,7 +140,7 @@ namespace CardGame.IUtility
         public GameObject Spawn(GameObject prefab, Vector3? pos = null, Quaternion? rot = null, Vector3? localScale = null, bool active = true, Transform parent = null)
         {
             var pool = m_pools.Find(p => p.Prefab.Equals(prefab));
-            if (pool == null) pool = CreatePool(prefab, capacity: m_defaultPoolCapacity);
+            if (pool == null) pool = CreatePool(prefab, null, string.Empty, true, GameObjectPool.DefaultCapacity, GameObjectPool.DefaultReleaseInterval);
             return pool?.Spawn(pos, rot, localScale, active, parent);
         }
         public GameObject Spawn(string poolName, Vector3? pos = null, Quaternion? rot = null, Vector3? localScale = null, bool active = true, Transform parent = null)
@@ -224,20 +194,11 @@ namespace CardGame.IUtility
     internal sealed class GameObjectPoolManagerInspector : UnityEditor.Editor
     {
         #region Properties
-        private SerializedProperty m_defaultPoolCapacity;
-        private SerializedProperty m_checkPoolOverflow;
-        private SerializedProperty m_enableReleaseIdle;
-        private SerializedProperty m_releaseIdleInterval;
-        private SerializedProperty m_releaseInactiveTimer;
         private SerializedProperty m_PoolableInfo;
         private SerializedProperty m_pools;
         #endregion
 
         #region GUILabel
-        private readonly GUIContent label_defaultPoolCapacity = new GUIContent("默认池容量");
-        private readonly GUIContent label_checkPoolOverflow = new GUIContent("是否检测池溢出");
-        private readonly GUIContent label_enableReleaseIdle = new GUIContent("启用检测闲置对象");
-        private readonly GUIContent label_releaseIdleInterval = new GUIContent("检测闲置对象时间(秒)");
         private readonly GUIContent label_PoolableInfo = new GUIContent("配置可池化信息");
         private readonly GUIContent label_pools = new GUIContent("所有已创建对象池");
         #endregion
@@ -248,16 +209,6 @@ namespace CardGame.IUtility
 
             EditorGUI.BeginDisabledGroup(EditorApplication.isPlayingOrWillChangePlaymode);
             {
-                m_defaultPoolCapacity.intValue = EditorGUILayout.IntSlider(label_defaultPoolCapacity, m_defaultPoolCapacity.intValue, 1, 666);
-                m_checkPoolOverflow.boolValue = EditorGUILayout.Toggle(label_checkPoolOverflow, m_checkPoolOverflow.boolValue);
-                m_enableReleaseIdle.boolValue = EditorGUILayout.Toggle(label_enableReleaseIdle, m_enableReleaseIdle.boolValue);
-                if (m_enableReleaseIdle.boolValue == true)
-                {
-                    m_releaseIdleInterval.intValue = EditorGUILayout.IntSlider(label_releaseIdleInterval, m_releaseIdleInterval.intValue, 30, 600);
-                    EditorGUILayout.LabelField("检测闲置对象计时(秒)", m_releaseInactiveTimer.floatValue.ToString("f0"));
-                }
-
-
                 EditorGUILayout.PropertyField(m_PoolableInfo, label_PoolableInfo);
             }
             EditorGUI.EndDisabledGroup();
@@ -271,11 +222,6 @@ namespace CardGame.IUtility
 
         private void OnEnable()
         {
-            m_defaultPoolCapacity = serializedObject.FindProperty("m_defaultPoolCapacity");
-            m_checkPoolOverflow = serializedObject.FindProperty("m_checkPoolOverflow");
-            m_enableReleaseIdle = serializedObject.FindProperty("m_enableReleaseIdle");
-            m_releaseIdleInterval = serializedObject.FindProperty("m_releaseIdleInterval");
-            m_releaseInactiveTimer = serializedObject.FindProperty("m_releaseInactiveTimer");
             m_PoolableInfo = serializedObject.FindProperty("PoolableInfo");
             m_pools = serializedObject.FindProperty("m_pools");
         }
@@ -284,6 +230,4 @@ namespace CardGame.IUtility
 #endif
 
 }
-#endif
-
 

@@ -23,10 +23,15 @@ namespace RGuang.Kit
         /// 默认容量
         /// </summary>
         public const int DefaultCapacity = 30;
+        public const int MinCapacity = 3;
+        public const int MaxCapacity = 1000;
         /// <summary>
         /// 默认自动释放闲置对象时间【秒】
         /// </summary>
-        public const int DefaultReleaseTime = 600;
+        public const int DefaultReleaseInterval = 600;
+        public const int MinReleaseInterval = 0;
+        public const int MaxReleaseInterval = 7200;
+
 
         #region ---  Properties  ---
         private List<GameObjectPoolHelper> m_idlePool = new();
@@ -36,12 +41,13 @@ namespace RGuang.Kit
         [SerializeField] private string m_poolName;
         public GameObject Prefab { get => m_prefab; private set => m_prefab = value; }
         [SerializeField] private GameObject m_prefab;
-        public Transform ParentRoot { get => m_parentRoot; private set => m_parentRoot = value; }
-        [SerializeField] private Transform m_parentRoot;
         public int ConfigCapacity { get => m_configCapacity; private set => m_configCapacity = value; }
-        [SerializeField] private int m_configCapacity;
+        [SerializeField, Range(GameObjectPool.MinCapacity, GameObjectPool.MaxCapacity)] private int m_configCapacity;
+        public bool EnableAutoReleaseIdle { get => m_enableAutoReleaseIdle; private set => m_enableAutoReleaseIdle = value; }
+        [SerializeField] private bool m_enableAutoReleaseIdle = false;
+        public int ReleaseIdleInterval { get => m_releaseIdleInterval; private set => m_releaseIdleInterval = value; }//释放闲置资源间隔【秒】
+        [SerializeField, Range(GameObjectPool.MinReleaseInterval, GameObjectPool.MaxReleaseInterval)] private int m_releaseIdleInterval = 0;
         public int ReleaseIdleCount { get; private set; }//释放闲置数量
-        public int ReleaseIdleInterval { get; private set; }//释放闲置资源间隔【秒】
         public int CreatedCount { get; private set; }//创建数量
         public int IdleCount { get => m_idlePool.Count; }//闲置数量
         public int UseCount { get => m_usePool.Count; }//使用数量
@@ -51,17 +57,32 @@ namespace RGuang.Kit
         public long LastSpawnObjTime { get; private set; }//最后Spawn对象时间
         public long LastUnSpawnObjTime { get; private set; }//最后UnSpawn对象时间
 
-        public bool Initialized { get; private set; }//是否已初始化
+        private float m_timer;
+        private bool m_Initialized;//是否已初始化
         #endregion
 
         private void Awake()
         {
-            if (Prefab != null)
+            if (this.Prefab != null)
             {
-                PoolName ??= Prefab.name;
-                ParentRoot ??= transform;
-                InitPool(Prefab, ParentRoot, PoolName, ConfigCapacity);
+                this.PoolName ??= Prefab.name;
+                InitPool(this.Prefab, this.PoolName, this.ConfigCapacity, this.EnableAutoReleaseIdle, this.ReleaseIdleInterval);
             }
+        }
+
+        private void Update()
+        {
+            if (m_Initialized == false) return;
+            if (EnableAutoReleaseIdle == false) return;
+            if (ReleaseIdleInterval <= 0) return;
+
+            m_timer += Time.deltaTime;
+            if (m_timer >= ReleaseIdleInterval)
+            {
+                m_timer -= ReleaseIdleInterval;
+                ReleaseIdle();
+            }
+
         }
 
 
@@ -75,19 +96,19 @@ namespace RGuang.Kit
         /// 
         /// </summary>
         /// <param name="prefab">对象预制体</param>
-        /// <param name="parentRoot">创建对象的根节点</param>
         /// <param name="poolName">对象池名</param>
         /// <param name="poolCapacity">对象池容量</param>
+        /// <param name="enableAutoReleaseIdle">[true]自动释放闲置对象</param>
         /// <param name="releaseIdleInterval">释放闲置资源间隔【秒】</param>
         /// <returns></returns>
         public GameObjectPool InitPool(
             GameObject prefab,
-            Transform parentRoot,
             string poolName = null,
             int poolCapacity = DefaultCapacity,
-            int releaseIdleInterval = DefaultReleaseTime)
+            bool enableAutoReleaseIdle = false,
+            int releaseIdleInterval = 0)
         {
-            if (Initialized)
+            if (m_Initialized)
             {
 #if UNITY_EDITOR
                 Debug.LogWarning($"重复Init！[{PoolName}]对象池已初始化。");
@@ -101,12 +122,16 @@ namespace RGuang.Kit
             }
 
             Prefab = prefab;
-            ParentRoot = parentRoot;
             if (string.IsNullOrWhiteSpace(poolName)) PoolName = Prefab.name;
             else PoolName = poolName;
 
             ConfigCapacity = poolCapacity > 0 ? poolCapacity : DefaultCapacity;
-            ReleaseIdleInterval = releaseIdleInterval > 0 ? releaseIdleInterval : DefaultReleaseTime;
+            EnableAutoReleaseIdle = enableAutoReleaseIdle;
+            if (EnableAutoReleaseIdle)
+            {
+                ReleaseIdleInterval = releaseIdleInterval > 0 ? releaseIdleInterval : DefaultReleaseInterval;
+            }
+
             m_idlePool = new(ConfigCapacity);
             m_usePool = new(ConfigCapacity);
 
@@ -118,16 +143,20 @@ namespace RGuang.Kit
             LastSpawnObjTime = CreatedPoolTime;
             LastUnSpawnObjTime = CreatedPoolTime;
 
-            Initialized = true;
+            m_Initialized = true;
             return this;
         }
 
+        public void InitPool()
+        {
+            InitPool(this.Prefab, string.Empty, this.ConfigCapacity, this.EnableAutoReleaseIdle, this.ReleaseIdleInterval);
+        }
 
         public void DisposePool()
         {
-            if (Initialized)
+            if (m_Initialized)
             {
-                Initialized = false;
+                m_Initialized = false;
 
                 List<GameObjectPoolHelper> lst = new(IdleCount + UseCount);
                 if (m_idlePool.Count > 0)
@@ -168,7 +197,15 @@ namespace RGuang.Kit
             }
         }
 
-        public void CheckReleaseIdleObj()
+        /// <summary>
+        /// 调用此方法可手动释放一次超时闲置对象
+        /// </summary>
+        public void CheckReleaseIdle() => ReleaseIdle();
+        #endregion
+
+
+        #region --- Private Function ---
+        private void ReleaseIdle()
         {
             if (m_idlePool.Count > 0)
             {
@@ -189,14 +226,10 @@ namespace RGuang.Kit
                     }
                 }
             }
-
         }
-        #endregion
 
 
-
-        #region --- Private Function ---
-        private GameObject InstantiateObj => GameObject.Instantiate(Prefab, ParentRoot);
+        private GameObject InstantiateObj => GameObject.Instantiate(Prefab, transform);
         private GameObjectPoolHelper CreateObj()
         {
             var copy = InstantiateObj;
@@ -329,13 +362,20 @@ namespace RGuang.Kit
         /// 取一个可用对象
         /// </summary>
         /// <param name="callback">获取成功后回调</param>
-        public void AsyncSpawn(Action<GameObject> callback) => StartCoroutine(nameof(AsyncAvailableObject), callback);
+        public void AsyncSpawn(Action<GameObject> callback)
+        {
+            if (m_Initialized == false) throw new Exception($"对象池[{PoolName}] 未初始化");
+
+            StartCoroutine(nameof(AsyncAvailableObject), callback);
+        }
         public GameObject Spawn(Vector3? pos = null, Quaternion? rot = null, Vector3? localScale = null, bool active = true, Transform parent = null)
         {
+            if (m_Initialized == false) throw new Exception($"对象池[{PoolName}] 未初始化");
+
             pos ??= Vector3.zero;
             rot ??= Quaternion.identity;
             localScale ??= Vector3.one;
-            parent ??= ParentRoot;
+            parent ??= transform;
 
             GameObject obj = AvailableObject();
             if (obj.transform.parent.Equals(parent) == false) obj.transform.SetParent(parent);
@@ -355,9 +395,16 @@ namespace RGuang.Kit
         public void UnSpawn(GameObject obj)
         {
             if (obj == null) return;
+            if (m_Initialized == false)
+            {
+                GameObject.Destroy(obj);
+                Debug.LogWarning($"对象池[{PoolName}] 未初始化，销毁对象{obj}");
+                return;
+            }
+
             GameObjectPoolHelper info = CheckGameObjectPoolInfo(obj);
             if (obj.activeSelf) obj.SetActive(false);
-            obj.transform.SetParent(ParentRoot);
+            obj.transform.SetParent(transform);
 
             info.LastUnSpawnTime = DateTime.UtcNow.ToLocalTime().Ticks;
             CheckDelUsePool(info);
@@ -395,13 +442,15 @@ namespace RGuang.Kit
     {
         private SerializedProperty m_poolName;
         private SerializedProperty m_prefab;
-        private SerializedProperty m_parentRoot;
         private SerializedProperty m_capacity;
+        private SerializedProperty m_enableAutoReleaseIdle;
+        private SerializedProperty m_releaseIdleInterval;
 
         private readonly GUIContent label_poolName = new GUIContent("池子名");
         private readonly GUIContent label_prefab = new GUIContent("预制体");
-        private readonly GUIContent label_parentRoot = new GUIContent("根节点（默认父级）");
         private readonly GUIContent label_capacity = new GUIContent("配置容量");
+        private readonly GUIContent label_enableReleaseIdle = new GUIContent("启动自动释放闲置对象");
+        private readonly GUIContent label_releaseIdleInterval = new GUIContent("释放闲置间隔(秒)");
 
         private readonly GUIStyle style_defaultTxt = new GUIStyle();
         private readonly GUIStyle style_createdCount = new GUIStyle();
@@ -420,18 +469,24 @@ namespace RGuang.Kit
             {
                 EditorGUILayout.PropertyField(m_poolName, label_poolName);
                 EditorGUILayout.PropertyField(m_prefab, label_prefab);
-                EditorGUILayout.PropertyField(m_parentRoot, label_parentRoot);
                 EditorGUILayout.PropertyField(m_capacity, label_capacity);
                 EditorGUILayout.LabelField($"对象池创建时间: {new DateTime(t.CreatedPoolTime)}");
 
-                EditorGUILayout.Space(5);
+                EditorGUILayout.Space(7);
+                EditorGUILayout.PropertyField(m_enableAutoReleaseIdle, label_enableReleaseIdle);
+                if (t.EnableAutoReleaseIdle == true)
+                {
+                    EditorGUILayout.PropertyField(m_releaseIdleInterval, label_releaseIdleInterval);
+                }
+                EditorGUILayout.LabelField($"释放闲置的资源数: {t.ReleaseIdleCount}");
+
+                EditorGUILayout.Space(7);
                 EditorGUILayout.LabelField($"已创建数量: {t.CreatedCount}", style_createdCount);
                 EditorGUILayout.LabelField($"闲置数量: {t.IdleCount}", style_IdleCount);
                 EditorGUILayout.LabelField($"正在使用数量: {t.UseCount}", style_usingCount);
                 EditorGUILayout.LabelField($"溢出数量: {t.OverflowCount}", style_overflowCount);
-                EditorGUILayout.LabelField($"自动释放闲置的资源数: {t.ReleaseIdleCount}");
 
-                EditorGUILayout.Space(5);
+                EditorGUILayout.Space(7);
                 EditorGUILayout.LabelField($"上一次创建对象时间: {new DateTime(t.LastCreatedObjTime)}");
                 EditorGUILayout.LabelField($"上一次取用对象时间: {new DateTime(t.LastSpawnObjTime)}");
                 EditorGUILayout.LabelField($"上一次回收对象时间: {new DateTime(t.LastUnSpawnObjTime)}");
@@ -447,8 +502,9 @@ namespace RGuang.Kit
         {
             m_poolName = serializedObject.FindProperty("m_poolName");
             m_prefab = serializedObject.FindProperty("m_prefab");
-            m_parentRoot = serializedObject.FindProperty("m_parentRoot");
             m_capacity = serializedObject.FindProperty("m_configCapacity");
+            m_enableAutoReleaseIdle = serializedObject.FindProperty("m_enableAutoReleaseIdle");
+            m_releaseIdleInterval = serializedObject.FindProperty("m_releaseIdleInterval");
 
             /** -- Label -- */
             //style_createdCount.normal.textColor = new Color(0.80f, 0.30f, 0.30f);//Red
@@ -475,6 +531,5 @@ namespace RGuang.Kit
 #endif
 
 }
-
 
 

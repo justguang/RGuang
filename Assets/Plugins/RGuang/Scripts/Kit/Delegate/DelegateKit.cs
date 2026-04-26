@@ -22,7 +22,7 @@ namespace RGuang.Kit
 
             if (source == null)
             {
-                source = addHandler;
+                result = addHandler;
                 return result;
             }
 
@@ -57,7 +57,7 @@ namespace RGuang.Kit
             {
                 removeError?.Invoke($"移除错误，移除源为空：{typeof(T)}");
 
-                return null;
+                return result;
             }
 
             try

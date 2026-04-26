@@ -254,8 +254,9 @@ namespace RGuang.ExcelKit
             for (int i = 0; i < dataLst.Count; i++)
             {
                 string dir = (string)fiedDir.GetValue(dataLst[i]);
-                string nameWithExtension = (string)fiedName.GetValue(dataLst[i]);
+                if (string.IsNullOrEmpty(dir)) continue;
 
+                string nameWithExtension = (string)fiedName.GetValue(dataLst[i]);
                 if (string.IsNullOrEmpty(nameWithExtension)) continue;
 
                 string rootDir = "Assets/";

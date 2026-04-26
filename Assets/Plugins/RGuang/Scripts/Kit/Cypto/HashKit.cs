@@ -58,20 +58,36 @@ namespace RGuang.Kit
         /// 计算文件的MD5哈希值
         /// </summary>
         /// <param name="filePath">文件路径</param>
-        /// <returns>MD5哈希值</returns>
+        /// <returns>MD5哈希值（小写十六进制字符串）</returns>
         public static async Task<string> GetFileHashByMD5(string filePath)
         {
+            if (string.IsNullOrEmpty(filePath))
+                throw new ArgumentException("文件路径不能为空", nameof(filePath));
+            if (!File.Exists(filePath))
+                throw new FileNotFoundException("文件不存在", filePath);
+
             using (var md5 = MD5.Create())
             {
                 using (var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, bufferSize: BufferSize, useAsync: true))
                 {
                     var buffer = new byte[BufferSize];
                     int bytesRead;
+
+                    // 使用TransformBlock/TransformFinalBlock
                     while ((bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
                     {
-                        md5.TransformBlock(buffer, 0, bytesRead, null, 0);
+                        if (stream.Position < stream.Length)
+                        {
+                            // 还有更多数据要读取，使用TransformBlock
+                            md5.TransformBlock(buffer, 0, bytesRead, null, 0);
+                        }
+                        else
+                        {
+                            // 最后一块数据，使用TransformFinalBlock
+                            md5.TransformFinalBlock(buffer, 0, bytesRead);
+                        }
                     }
-                    md5.TransformFinalBlock(buffer, 0, 0);
+
                     return BitConverter.ToString(md5.Hash).Replace("-", "").ToLowerInvariant();
                 }
             }
@@ -81,25 +97,40 @@ namespace RGuang.Kit
         /// 计算文件的SHA-256哈希值
         /// </summary>
         /// <param name="filePath">文件路径</param>
-        /// <returns>SHA-256哈希值</returns>
+        /// <returns>SHA-256哈希值（小写十六进制字符串）</returns>
         public static async Task<string> GetFileHashBySHA256(string filePath)
         {
+            if (string.IsNullOrEmpty(filePath))
+                throw new ArgumentException("文件路径不能为空", nameof(filePath));
+            if (!File.Exists(filePath))
+                throw new FileNotFoundException("文件不存在", filePath);
+
             using (var sha256 = SHA256.Create())
             {
                 using (var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, bufferSize: BufferSize, useAsync: true))
                 {
                     var buffer = new byte[BufferSize];
                     int bytesRead;
+
+                    // 使用TransformBlock/TransformFinalBlock
                     while ((bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
                     {
-                        sha256.TransformBlock(buffer, 0, bytesRead, null, 0);
+                        if (stream.Position < stream.Length)
+                        {
+                            // 还有更多数据要读取，使用TransformBlock
+                            sha256.TransformBlock(buffer, 0, bytesRead, null, 0);
+                        }
+                        else
+                        {
+                            // 最后一块数据，使用TransformFinalBlock
+                            sha256.TransformFinalBlock(buffer, 0, bytesRead);
+                        }
                     }
-                    sha256.TransformFinalBlock(buffer, 0, 0);
+
                     return BitConverter.ToString(sha256.Hash).Replace("-", "").ToLowerInvariant();
                 }
             }
         }
-
 
         /// <summary>
         /// 将哈希值保存到文件
@@ -108,6 +139,18 @@ namespace RGuang.Kit
         /// <param name="savePath">保存路径</param>
         public static void SaveHashToFile(string hash, string savePath)
         {
+            if (string.IsNullOrEmpty(hash))
+                throw new ArgumentException("哈希值不能为空", nameof(hash));
+            if (string.IsNullOrEmpty(savePath))
+                throw new ArgumentException("保存路径不能为空", nameof(savePath));
+
+            // 确保目录存在
+            var directory = Path.GetDirectoryName(savePath);
+            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
             using (var sw = new StreamWriter(savePath, false, Encoding.UTF8))
             {
                 sw.Write(hash);
@@ -121,9 +164,14 @@ namespace RGuang.Kit
         /// <returns>哈希值</returns>
         public static string ReadHashFromFile(string filePath)
         {
+            if (string.IsNullOrEmpty(filePath))
+                throw new ArgumentException("文件路径不能为空", nameof(filePath));
+            if (!File.Exists(filePath))
+                throw new FileNotFoundException("文件不存在", filePath);
+
             using (var sr = new StreamReader(filePath, Encoding.UTF8))
             {
-                return sr.ReadToEnd();
+                return sr.ReadToEnd().Trim();
             }
         }
     }

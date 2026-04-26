@@ -64,11 +64,8 @@ namespace RGuang.Kit
         /// <returns>如果存在返回true，否则返回false</returns>
         public bool HasState(IStateID id, out IState<IStateID> existState)
         {
-            if (m_States.TryGetValue(id, out existState))
-            {
-                return true;
-            }
-            return false;
+            m_States.TryGetValue(id, out existState);
+            return existState != null;
         }
         /// <summary>
         /// 添加一个状态
@@ -125,7 +122,7 @@ namespace RGuang.Kit
 
         public void SetFsmData(string key, object value)
         {
-            if (m_FsmData.ContainsKey(key))
+            if (m_FsmData.ContainsKey(key) == false)
             {
                 m_FsmData.Add(key, null);
             }
@@ -134,7 +131,7 @@ namespace RGuang.Kit
         }
         public object GetFsmData(string key)
         {
-            if (m_FsmData.TryGetValue(key, out var value)) { }
+            m_FsmData.TryGetValue(key, out var value);
 
             return value;
         }
@@ -218,7 +215,6 @@ namespace RGuang.Kit
         protected virtual void OnDestroyState() { }
         protected virtual bool OnCondition() => true;
         protected virtual void OnEnter() { }
-        protected virtual void OnReEnter() { }
         protected virtual void OnExit() { }
         protected virtual void OnGUI() { }
         protected virtual void OnUpdate() { }

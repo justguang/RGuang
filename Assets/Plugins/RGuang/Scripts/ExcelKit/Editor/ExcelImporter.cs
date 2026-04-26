@@ -1,46 +1,44 @@
 #if UNITY_EDITOR
 
 using System;
-using System.Collections.Generic;
 using System.IO;
-using NPOI.HSSF.UserModel;
-using NPOI.SS.UserModel;
-using NPOI.XSSF.UserModel;
+using System.Collections.Generic;
 using UnityEditor;
+using NPOI.HSSF.UserModel;
+using NPOI.XSSF.UserModel;
+using NPOI.SS.UserModel;
 
 namespace RGuang.ExcelKit
 {
-    /// <summary>
-    /// excel表转Unity ScriptableObject 数据
-    /// </summary>
     public partial class ExcelImporter : AssetPostprocessor
     {
         #region -- ExcelAssetInfo Cached --
-        private class ExcelAssetInfo
+        class ExcelAssetInfo
         {
             public Type AssetType { get; set; }
             public ExcelAssetAttribute Attribute { get; set; }
         }
 
-        private static List<ExcelAssetInfo> m_cachedExcelAssetInfos = null; // Clear on compile.
+
+        static List<ExcelAssetInfo> m_cachedExcelAssetInfos = null; // Clear on compile.
         #endregion
 
 
 
-        private static void OnPostprocessAllAssets(string[] importedAssets, string[] deletedAssets, string[] movedAssets, string[] movedFromAssetPaths)
+        static void OnPostprocessAllAssets(string[] importedAssets, string[] deletedAssets, string[] movedAssets, string[] movedFromAssetPaths)
         {
             bool imported = false;
             foreach (string path in importedAssets)
             {
-
-                if (Path.GetExtension(path) == ".xls" || Path.GetExtension(path) == ".xlsx")
+                var extension = Path.GetExtension(path);
+                if (extension == ".xls" || extension == ".xlsx")
                 {
                     FindExcelAssetInfos(out m_cachedExcelAssetInfos);
 
                     var excelName = Path.GetFileNameWithoutExtension(path);
                     if (excelName.StartsWith("~$")) continue;
 
-                    List<ExcelAssetInfo> excelAssetLst = m_cachedExcelAssetInfos.FindAll(i => i.Attribute.ExcelName.StartsWith(excelName));
+                    List<ExcelAssetInfo> excelAssetLst = m_cachedExcelAssetInfos.FindAll(i => i.Attribute.ExcelName.Equals(excelName));
 
                     IWorkbook book = LoadBook(path);
                     for (int i = 0; i < excelAssetLst.Count; i++)
@@ -62,7 +60,7 @@ namespace RGuang.ExcelKit
 
 
         // -- 遍历获取所有 ExcelAssetInfo
-        private static void FindExcelAssetInfos(out List<ExcelAssetInfo> excelAssetInfoLst)
+        static void FindExcelAssetInfos(out List<ExcelAssetInfo> excelAssetInfoLst)
         {
             excelAssetInfoLst = new List<ExcelAssetInfo>();
 
@@ -93,7 +91,7 @@ namespace RGuang.ExcelKit
         /// </summary>
         /// <param name="excelPath"></param>
         /// <returns></returns>
-        private static IWorkbook LoadBook(string excelPath)
+        static IWorkbook LoadBook(string excelPath)
         {
             using (FileStream stream = File.Open(excelPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             {

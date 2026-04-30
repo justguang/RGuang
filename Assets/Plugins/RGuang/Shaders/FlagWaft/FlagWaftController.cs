@@ -35,16 +35,14 @@ namespace RGuang.IEffect
         //目标默认材质
         [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_defaultMat;
         //shader名
-        private readonly string m_shaderName = "Shader Graphs/RGuang-FlagWaft";
+        private const string SHADER_NAME = "Shader Graphs/RGuang-FlagWaft";
 
 
         #region Unity Func
         protected virtual void Awake()
         {
-            m_img = transform.GetComponent<Image>();
-            m_spriteRender = transform.GetComponent<SpriteRenderer>();
-            m_render = transform.GetComponent<MeshRenderer>();
-            InstancRes();
+            FindTargetComponent();
+            InstanceRes();
         }
 
         protected virtual void OnDestroy()
@@ -52,6 +50,7 @@ namespace RGuang.IEffect
             SwitchMaterial2Default();
             DisposeRes();
         }
+
 #if UNITY_EDITOR
         protected virtual void OnValidate()
         {
@@ -60,26 +59,7 @@ namespace RGuang.IEffect
             SetWindScale(m_windScale);
             SetWindDirection(m_windDir);
         }
-
-        //protected virtual void Update()
-        //{
-        //    if (Input.GetKeyUp(KeyCode.A))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] flagWaftController Test => update:【KeyCode.A】");
-        //        SetEnableFlagWaft(!m_enableFlagWaft);
-        //    }
-        //    else if (Input.GetKeyUp(KeyCode.S))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] flagWaftController Test => update:【KeyCode.S】");
-        //    }
-        //    else if (Input.GetKeyUp(KeyCode.D))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] flagWaftController Test => update:【KeyCode.D】");
-        //    }
-
-        //}
 #endif
-
         #endregion
 
 
@@ -130,7 +110,7 @@ namespace RGuang.IEffect
         /// <param name="windSpeed"></param>
         public virtual void SetWindSpeed(float windSpeed)
         {
-            m_windSpeed = UnityEngine.Mathf.Max(windSpeed, 0.0f);
+            m_windSpeed = Mathf.Max(windSpeed, 0.0f);
             RefreshWindSpeed();
         }
         /// <summary>
@@ -139,7 +119,7 @@ namespace RGuang.IEffect
         /// <param name="windScale"></param>
         public virtual void SetWindScale(float windScale)
         {
-            m_windScale = UnityEngine.Mathf.Max(windScale, 0.0f);
+            m_windScale = Mathf.Max(windScale, 0.0f);
             RefreshWindScale();
         }
         /// <summary>
@@ -154,17 +134,34 @@ namespace RGuang.IEffect
         #endregion
 
 
+        #region Private Methods
+        /// <summary>
+        /// 查找目标渲染组件（按优先级：Image > SpriteRenderer > MeshRenderer）
+        /// </summary>
+        private void FindTargetComponent()
+        {
+            m_img = GetComponent<Image>();
+            if (m_img != null) return;
+
+            m_spriteRender = GetComponent<SpriteRenderer>();
+            if (m_spriteRender != null) return;
+
+            m_render = GetComponent<MeshRenderer>();
+        }
+
         protected void RefreshWindSpeed()
         {
-            if (m_flagWaftMat) m_flagWaftMat.SetFloat(m_windSpeedID, GetWindSpeed());
+            if (m_flagWaftMat != null) m_flagWaftMat.SetFloat(m_windSpeedID, GetWindSpeed());
         }
+
         protected void RefreshWindScale()
         {
-            if (m_flagWaftMat) m_flagWaftMat.SetFloat(m_windScaleID, GetWindScale());
+            if (m_flagWaftMat != null) m_flagWaftMat.SetFloat(m_windScaleID, GetWindScale());
         }
+
         protected void RefreshWindDirection()
         {
-            if (m_flagWaftMat) m_flagWaftMat.SetVector(m_windDirID, GetWindDirection());
+            if (m_flagWaftMat != null) m_flagWaftMat.SetVector(m_windDirID, GetWindDirection());
         }
 
         protected void SwitchMaterial2Default()
@@ -182,8 +179,15 @@ namespace RGuang.IEffect
                 m_render.material = m_defaultMat;
             }
         }
+
         protected void SwitchMaterial2FlagWaft()
         {
+            if (m_flagWaftMat == null)
+            {
+                Debug.LogWarning($"[{gameObject.name}] FlagWaft material is null, cannot switch to flag waft mode.");
+                return;
+            }
+
             if (m_img != null)
             {
                 m_img.material = m_flagWaftMat;
@@ -197,13 +201,22 @@ namespace RGuang.IEffect
                 m_render.material = m_flagWaftMat;
             }
         }
+        #endregion
 
 
         #region Res Mgr
-        protected void InstancRes()
+        protected void InstanceRes()
         {
             DisposeRes();
-            m_flagWaftMat = Instantiate(new Material(Shader.Find(m_shaderName)));
+
+            Shader shader = Shader.Find(SHADER_NAME);
+            if (shader == null)
+            {
+                Debug.LogError($"[{gameObject.name}] Cannot find shader: {SHADER_NAME}. Please ensure the shader is imported correctly.");
+                return;
+            }
+
+            m_flagWaftMat = new Material(shader);
 
             if (m_img != null)
             {
@@ -222,9 +235,17 @@ namespace RGuang.IEffect
             RefreshWindScale();
             RefreshWindSpeed();
         }
+
         protected void DisposeRes()
         {
-            if (m_flagWaftMat) DestroyImmediate(m_flagWaftMat, true);
+            if (m_flagWaftMat != null)
+            {
+#if UNITY_EDITOR
+                DestroyImmediate(m_flagWaftMat, true);
+#else
+                Destroy(m_flagWaftMat);
+#endif
+            }
             m_flagWaftMat = null;
         }
         #endregion

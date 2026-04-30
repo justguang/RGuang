@@ -54,16 +54,12 @@ namespace RGuang.IEffect
         //存储目标默认材质
         [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_defaultMat;
         //shader名
-        private readonly string m_shaderName = "Shader Graphs/RGuang-Water";
-        //private readonly string m_shaderName = "Shader Graphs/RGuang-Water2";
+        private const string SHADER_NAME = "Shader Graphs/RGuang-Water";
 
         #region Unity Func
         protected virtual void Awake()
         {
-            m_img = transform.GetComponent<Image>();
-            m_spriteRender = transform.GetComponent<SpriteRenderer>();
-            m_render = transform.GetComponent<MeshRenderer>();
-
+            FindTargetComponent();
             InstanceRes();
         }
 
@@ -166,7 +162,7 @@ namespace RGuang.IEffect
         /// <param name="waterSpeed"></param>
         public virtual void SetWaterSpeed(float waterSpeed)
         {
-            m_waterSpeed = UnityEngine.Mathf.Max(waterSpeed, 0.0f);
+            m_waterSpeed = Mathf.Max(waterSpeed, 0.0f);
             RefreshWaterSpeed();
         }
         /// <summary>
@@ -175,7 +171,7 @@ namespace RGuang.IEffect
         /// <param name="waterRefraction"></param>
         public virtual void SetWaterRefraction(float waterRefraction)
         {
-            m_waterRefraction = UnityEngine.Mathf.Max(waterRefraction, 0.0f);
+            m_waterRefraction = Mathf.Max(waterRefraction, 0.0f);
             RefreshWaterRefraction();
         }
         /// <summary>
@@ -184,7 +180,7 @@ namespace RGuang.IEffect
         /// <param name="waterRefractedLightDensity"></param>
         public virtual void SetWaterRefractedLightDensity(float waterRefractedLightDensity)
         {
-            m_waterRefractedLightDensity = UnityEngine.Mathf.Max(waterRefractedLightDensity, 0.0f);
+            m_waterRefractedLightDensity = Mathf.Max(waterRefractedLightDensity, 0.0f);
             RefreshWaterRefractedLightDensity();
         }
         /// <summary>
@@ -193,7 +189,7 @@ namespace RGuang.IEffect
         /// <param name="waterHeight"></param>
         public virtual void SetWaterHeight(float waterHeight)
         {
-            m_waterHeight = UnityEngine.Mathf.Clamp(waterHeight, 0.0f, 1.0f);
+            m_waterHeight = Mathf.Clamp(waterHeight, 0.0f, 1.0f);
             RefreshWaterHeight();
         }
         /// <summary>
@@ -211,7 +207,7 @@ namespace RGuang.IEffect
         /// <param name="waterWaveScale"></param>
         public virtual void SetWaterWaveScale(float waterWaveScale)
         {
-            m_waterWaveScale = UnityEngine.Mathf.Max(waterWaveScale, 0.0f);
+            m_waterWaveScale = Mathf.Max(waterWaveScale, 0.0f);
             RefreshWaterWaveScale();
         }
         /// <summary>
@@ -238,14 +234,31 @@ namespace RGuang.IEffect
         /// <param name="waterAlpha"></param>
         public virtual void SetWaterAlpha(float waterAlpha)
         {
-            m_waterAlpha = UnityEngine.Mathf.Clamp01(waterAlpha);
+            m_waterAlpha = Mathf.Clamp01(waterAlpha);
             RefreshWaterAlpha();
         }
         #endregion
 
 
+        #region Private Methods
+        /// <summary>
+        /// 查找目标渲染组件（按优先级：Image > SpriteRenderer > MeshRenderer）
+        /// </summary>
+        private void FindTargetComponent()
+        {
+            m_img = GetComponent<Image>();
+            if (m_img != null) return;
+
+            m_spriteRender = GetComponent<SpriteRenderer>();
+            if (m_spriteRender != null) return;
+
+            m_render = GetComponent<MeshRenderer>();
+        }
+
         protected void SwitchMaterial2Default()
         {
+            if (m_defaultMat == null) return;
+
             if (m_img != null)
             {
                 m_img.material = m_defaultMat;
@@ -259,8 +272,15 @@ namespace RGuang.IEffect
                 m_render.material = m_defaultMat;
             }
         }
+
         protected void SwitchMaterial2Water()
         {
+            if (m_waterMat == null)
+            {
+                Debug.LogWarning($"[{gameObject.name}] Water material is null, cannot switch to water mode.");
+                return;
+            }
+
             if (m_img != null)
             {
                 m_img.material = m_waterMat;
@@ -278,47 +298,57 @@ namespace RGuang.IEffect
         #region 刷新水特效材质数据
         protected void RefreshWaterSpeed()
         {
-            if (m_waterMat) m_waterMat.SetFloat(m_waterSpeedID, GetWaterSpeed());
+            if (m_waterMat != null) m_waterMat.SetFloat(m_waterSpeedID, GetWaterSpeed());
         }
         protected void RefreshWaterRefraction()
         {
-            if (m_waterMat) m_waterMat.SetFloat(m_waterRefractionID, GetWaterRefraction());
+            if (m_waterMat != null) m_waterMat.SetFloat(m_waterRefractionID, GetWaterRefraction());
         }
         protected void RefreshWaterRefractedLightDensity()
         {
-            if (m_waterMat) m_waterMat.SetFloat(m_waterRefractedLightDensityID, GetWaterRefractedLightDensity());
+            if (m_waterMat != null) m_waterMat.SetFloat(m_waterRefractedLightDensityID, GetWaterRefractedLightDensity());
         }
         protected void RefreshWaterHeight()
         {
-            if (m_waterMat) m_waterMat.SetFloat(m_waterHeightID, GetWaterHeight());
+            if (m_waterMat != null) m_waterMat.SetFloat(m_waterHeightID, GetWaterHeight());
         }
         protected void RefreshWaterColor()
         {
-            if (m_waterMat) m_waterMat.SetColor(m_waterColorID, GetWaterColor());
+            if (m_waterMat != null) m_waterMat.SetColor(m_waterColorID, GetWaterColor());
         }
         protected void RefreshWaterWaveScale()
         {
-            if (m_waterMat) m_waterMat.SetFloat(m_waterWaveScaleID, GetWaterWaveScale());
+            if (m_waterMat != null) m_waterMat.SetFloat(m_waterWaveScaleID, GetWaterWaveScale());
         }
         protected void RefreshEnableWaterFoam()
         {
-            if (m_waterMat) m_waterMat.SetFloat(m_enableWaterFoamID, GetEnableWaterFoam() ? 1.0f : 0.0f);
+            if (m_waterMat != null) m_waterMat.SetFloat(m_enableWaterFoamID, GetEnableWaterFoam() ? 1.0f : 0.0f);
         }
         protected void RefreshWaterFoamColor()
         {
-            if (m_waterMat) m_waterMat.SetColor(m_waterFoamID, GetWaterFoamColor());
+            if (m_waterMat != null) m_waterMat.SetColor(m_waterFoamID, GetWaterFoamColor());
         }
         protected void RefreshWaterAlpha()
         {
-            if (m_waterMat) m_waterMat.SetFloat(m_waterAlphaID, GetWaterAlpha());
+            if (m_waterMat != null) m_waterMat.SetFloat(m_waterAlphaID, GetWaterAlpha());
         }
+        #endregion
         #endregion
 
         #region Res Mgr
         protected void InstanceRes()
         {
             DisposeRes();
-            m_waterMat = Instantiate(new Material(Shader.Find(m_shaderName)));
+
+            Shader shader = Shader.Find(SHADER_NAME);
+            if (shader == null)
+            {
+                Debug.LogError($"[{gameObject.name}] Cannot find shader: {SHADER_NAME}. Please ensure the shader is imported correctly.");
+                return;
+            }
+
+            m_waterMat = new Material(shader);
+
             if (m_img != null)
             {
                 m_defaultMat = m_img.material;
@@ -332,7 +362,6 @@ namespace RGuang.IEffect
                 m_defaultMat = m_render.material;
             }
 
-
             RefreshWaterSpeed();
             RefreshWaterRefraction();
             RefreshWaterRefractedLightDensity();
@@ -343,13 +372,19 @@ namespace RGuang.IEffect
             RefreshWaterFoamColor();
             RefreshWaterAlpha();
         }
+
         protected void DisposeRes()
         {
-            if (m_waterMat) DestroyImmediate(m_waterMat, true);
+            if (m_waterMat != null)
+            {
+#if UNITY_EDITOR
+                DestroyImmediate(m_waterMat, true);
+#else
+                Destroy(m_waterMat);
+#endif
+            }
             m_waterMat = null;
         }
         #endregion
-
     }
-
 }

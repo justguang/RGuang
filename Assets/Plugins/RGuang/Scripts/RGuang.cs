@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 /*
 * ==============================================================================
-* RGuang v1.1.1
+* RGuang v1.1.3
 * 
 * 极简型架构
 * - Gitee: https://gitee.com/justguang/RGuang/tree/master/Assets/Plugins/RGuang
@@ -10,7 +10,6 @@ using System.Collections.Generic;
 * 
 * 编写：
 *   - JustGuang: https://gitee.com/justguang
-*   - qq：2320366520
 * 
 * 
 * 原架构作者[凉鞋]:
@@ -21,12 +20,12 @@ using System.Collections.Generic;
 * 【IModelHub】：架构中心 自定义类继承[ModelHub]并要求实现一个非公有无参的构造函数，
 *               作用管理所有Model、System、Utility。
 *               
-*               通过[RegisterModel、RegisterSytem、RegisterUtility]注册目标对象
-*               通过[UnRegisterModel、UnRegisterSytem、UnRegisterUtility]注销目标对象
+*               通过[RegisterModel、RegisterSystem、RegisterUtility]注册目标对象
+*               通过[UnRegisterModel、UnRegisterSystem、UnRegisterUtility]注销目标对象
 *               抽象方法 [BuildModelHub] 在架构第一次构建时触发。
 *               抽象方法 [OnModelHub2DebugWarn、OnModelHub2DebugError] 在 Editor 中会调用，参数为异常信息。
 * 
-* 【IView】：表现层，挂载在场景中的物体继承次接口，可使用架构表现层功能
+* 【IView】：表现层，挂载在场景中的物体继承此接口，可使用架构表现层功能
 * 
 * 【ISystem】：系统层[分摊 View 层的逻辑压力]
 * 
@@ -49,7 +48,7 @@ namespace RGuang
         /// <summary>
         /// 版本
         /// </summary>
-        public const string Version = "1.1.23";
+        public const string Version = "1.1.3";
 
         /// <summary>
         /// True懒加载、初始化
@@ -225,7 +224,7 @@ namespace RGuang
                 m_Models.Add(key, model);
                 model.SetModelHub(this);
                 ICanInit checkInit = model;
-                if (checkInit != null && checkInit.LazyInit == false && checkInit.Initialzed == false)
+                if (checkInit != null && checkInit.LazyInit == false && checkInit.Initialized == false)
                 {
                     checkInit.Init();
                 }
@@ -271,7 +270,7 @@ namespace RGuang
                 m_System.Add(key, system);
                 system.SetModelHub(this);
                 ICanInit checkInit = system;
-                if (checkInit != null && checkInit.LazyInit == false && checkInit.Initialzed == false)
+                if (checkInit != null && checkInit.LazyInit == false && checkInit.Initialized == false)
                 {
                     checkInit.Init();
                 }
@@ -317,7 +316,7 @@ namespace RGuang
                 m_Utilities.Add(key, utility);
                 utility.SetModelHub(this);
                 ICanInit checkInit = utility;
-                if (checkInit != null && checkInit.LazyInit == false && checkInit.Initialzed == false)
+                if (checkInit != null && checkInit.LazyInit == false && checkInit.Initialized == false)
                 {
                     checkInit.Init();
                 }
@@ -351,7 +350,7 @@ namespace RGuang
             if (m_Models.TryGetValue(typeof(M), out var ret))
             {
                 ICanInit checkInit = ret;
-                if (checkInit != null && checkInit.LazyInit && checkInit.Initialzed == false)
+                if (checkInit != null && checkInit.LazyInit && checkInit.Initialized == false)
                 {
                     checkInit.Init();
                 }
@@ -369,7 +368,7 @@ namespace RGuang
             if (m_System.TryGetValue(typeof(S), out var ret))
             {
                 ICanInit checkInit = ret;
-                if (checkInit != null && checkInit.LazyInit && checkInit.Initialzed == false)
+                if (checkInit != null && checkInit.LazyInit && checkInit.Initialized == false)
                 {
                     checkInit.Init();
                 }
@@ -388,7 +387,7 @@ namespace RGuang
             if (m_Utilities.TryGetValue(typeof(U), out var ret))
             {
                 ICanInit checkInit = ret;
-                if (checkInit != null && checkInit.LazyInit && checkInit.Initialzed == false)
+                if (checkInit != null && checkInit.LazyInit && checkInit.Initialized == false)
                 {
                     checkInit.Init();
                 }
@@ -425,8 +424,8 @@ namespace RGuang
                 else if (methods is Action<E> && evt is Action)
                 {
 #if UNITY_EDITOR
-                    //if (evt is Action) throw new Exception($"你要添加的是有无数的事件函数， 请使用 AddEvent<E>(Action evt)");
-                    OnModelHub2DebugError($"你要添加的是有无数的事件函数， 请使用 AddEvent<E>(Action evt)");
+                    //if (evt is Action) throw new Exception($"你要添加的是无参数的事件函数， 请使用 AddEvent<E>(Action evt)");
+                    OnModelHub2DebugError($"你要添加的是无参的事件函数， 请使用 AddEvent<E>(Action evt)");
 #endif
                     return null;
                 }
@@ -464,8 +463,8 @@ namespace RGuang
                 else if (methods is Action<E> && evt is Action)
                 {
 #if UNITY_EDITOR
-                    //if (evt is Action) throw new Exception($"你要移除的是有无数的事件函数， 请使用 RmvEvent<E>(Action evt)");
-                    OnModelHub2DebugError($"你要移除的是有无数的事件函数， 请使用 RmvEvent<E>(Action evt)");
+                    //if (evt is Action) throw new Exception($"你要移除的是无参的事件函数， 请使用 RmvEvent<E>(Action evt)");
+                    OnModelHub2DebugError($"你要移除的是无参的事件函数， 请使用 RmvEvent<E>(Action evt)");
 #endif
                     return;
                 }
@@ -775,7 +774,7 @@ namespace RGuang
     public abstract class AbsSystem : ISystem
     {
         private readonly bool m_lazyInit;
-        private bool m_initialzed;
+        private bool m_initialized;
         private IModelHub m_Hub;
 
         public AbsSystem(bool lazyInit = true)
@@ -790,27 +789,27 @@ namespace RGuang
 
         void ICanInit.Init()
         {
-            if (Initialzed == false)
+            if (Initialized == false)
             {
                 OnInit();
-                Initialzed = true;
+                Initialized = true;
             }
         }
         void ICanInit.DeInit()
         {
-            if (Initialzed)
+            if (Initialized)
             {
                 OnDeInit();
-                Initialzed = false;
+                Initialized = false;
             }
         }
         protected abstract void OnInit();
         protected abstract void OnDeInit();
 
-        public bool Initialzed
+        public bool Initialized
         {
-            get => m_initialzed;
-            set => m_initialzed = value;
+            get => m_initialized;
+            set => m_initialized = value;
         }
         public bool LazyInit
         {
@@ -829,7 +828,7 @@ namespace RGuang
     public abstract class AbsModel : IModel
     {
         private readonly bool m_lazyInit;
-        private bool m_initialzed;
+        private bool m_initialized;
         private IModelHub m_Hub;
 
         public AbsModel(bool lazyInit = true)
@@ -845,27 +844,27 @@ namespace RGuang
 
         void ICanInit.Init()
         {
-            if (Initialzed == false)
+            if (Initialized == false)
             {
                 OnInit();
-                Initialzed = true;
+                Initialized = true;
             }
         }
         void ICanInit.DeInit()
         {
-            if (Initialzed)
+            if (Initialized)
             {
                 OnDeInit();
-                Initialzed = false;
+                Initialized = false;
             }
         }
         protected abstract void OnInit();
         protected abstract void OnDeInit();
 
-        public bool Initialzed
+        public bool Initialized
         {
-            get => m_initialzed;
-            set => m_initialzed = value;
+            get => m_initialized;
+            set => m_initialized = value;
         }
         public bool LazyInit
         {
@@ -879,10 +878,10 @@ namespace RGuang
     #region Utility
     public interface IUtility : IBelong2ModelHub, ICanSetModelHub, ICanInit, ICanSendEvent { }
 
-    public abstract class AbsUtility : ISystem
+    public abstract class AbsUtility : IUtility
     {
         private readonly bool m_lazyInit;
-        private bool m_initialzed;
+        private bool m_initialized;
         private IModelHub m_Hub;
 
         public AbsUtility(bool lazyInit = true)
@@ -897,27 +896,27 @@ namespace RGuang
 
         void ICanInit.Init()
         {
-            if (Initialzed == false)
+            if (Initialized == false)
             {
                 OnInit();
-                Initialzed = true;
+                Initialized = true;
             }
         }
         void ICanInit.DeInit()
         {
-            if (Initialzed)
+            if (Initialized)
             {
                 OnDeInit();
-                Initialzed = false;
+                Initialized = false;
             }
         }
         protected abstract void OnInit();
         protected abstract void OnDeInit();
 
-        public bool Initialzed
+        public bool Initialized
         {
-            get => m_initialzed;
-            set => m_initialzed = value;
+            get => m_initialized;
+            set => m_initialized = value;
         }
         public bool LazyInit
         {
@@ -996,7 +995,7 @@ namespace RGuang
     }
 
     public interface ICanSendCmd : IBelong2ModelHub { }
-    public static class CanSendCommandExtensino
+    public static class CanSendCommandExtension
     {
         public static void SendCmd<C>(this ICanSendCmd self, C cmd) where C : ICmd => self.GetModelHub().SendCmd<C>(cmd);
         public static void SendCmd<C>(this ICanSendCmd self) where C : struct, ICmd => self.GetModelHub().SendCmd<C>();
@@ -1019,7 +1018,7 @@ namespace RGuang
         /// <summary>
         /// true已经初始过
         /// </summary>
-        bool Initialzed { get; set; }
+        bool Initialized { get; set; }
         void Init();
         void DeInit();
     }

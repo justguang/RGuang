@@ -38,16 +38,13 @@ namespace RGuang.IEffect
         //存储目标默认材质
         [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_defaultMat;
         //shader名
-        private readonly string m_shaderName = "Shader Graphs/RGuang-Outline";
+        private const string SHADER_NAME = "Shader Graphs/RGuang-Outline";
 
         #region Unity Func
         protected virtual void Awake()
         {
-            m_img = transform.GetComponent<Image>();
-            m_spriteRender = transform.GetComponent<SpriteRenderer>();
-            m_render = transform.GetComponent<MeshRenderer>();
+            FindTargetComponent();
             InstanceRes();
-
         }
 
         protected virtual void OnDestroy()
@@ -76,6 +73,7 @@ namespace RGuang.IEffect
         /// </summary>
         /// <returns></returns>
         public virtual bool GetEnableOutline() => m_enableOutline;
+
         public virtual void SetEnableOutline(bool enableOutline)
         {
             m_enableOutline = enableOutline;
@@ -88,40 +86,67 @@ namespace RGuang.IEffect
                 SwitchMaterial2Default();
             }
         }
+
         public virtual Color GetOutlineColor() => m_outlineColor;
+
         public virtual void SetOutlineColor(Color outlineColor)
         {
             m_outlineColor = outlineColor;
             RefreshOutlineColor();
         }
+
         public virtual float GetOutlineLeft() => m_outlineLeft;
+
         public virtual void SetOutlineLeft(float outlineLeft)
         {
-            m_outlineLeft = UnityEngine.Mathf.Clamp(outlineLeft, 0.0f, 0.10f);
+            m_outlineLeft = Mathf.Clamp(outlineLeft, 0.0f, 0.10f);
             RefreshOutlineScale();
         }
+
         public virtual float GetOutlineRight() => m_outlineRight;
+
         public virtual void SetOutlineRight(float outlineRight)
         {
-            m_outlineRight = UnityEngine.Mathf.Clamp(outlineRight, 0.0f, 0.10f);
+            m_outlineRight = Mathf.Clamp(outlineRight, 0.0f, 0.10f);
             RefreshOutlineScale();
         }
+
         public virtual float GetOutlineTop() => m_outlineTop;
+
         public virtual void SetOutlineTop(float outlineTop)
         {
-            m_outlineTop = UnityEngine.Mathf.Clamp(outlineTop, 0.0f, 0.10f);
+            m_outlineTop = Mathf.Clamp(outlineTop, 0.0f, 0.10f);
             RefreshOutlineScale();
         }
+
         public virtual float GetOutlineBottom() => m_outlineBottom;
+
         public virtual void SetOutlineBottom(float outlineBottom)
         {
-            m_outlineBottom = UnityEngine.Mathf.Clamp(outlineBottom, 0.0f, 0.10f);
+            m_outlineBottom = Mathf.Clamp(outlineBottom, 0.0f, 0.10f);
             RefreshOutlineScale();
         }
         #endregion
 
+        #region Private Methods
+        /// <summary>
+        /// 查找目标渲染组件（按优先级：Image > SpriteRenderer > MeshRenderer）
+        /// </summary>
+        private void FindTargetComponent()
+        {
+            m_img = GetComponent<Image>();
+            if (m_img != null) return;
+
+            m_spriteRender = GetComponent<SpriteRenderer>();
+            if (m_spriteRender != null) return;
+
+            m_render = GetComponent<MeshRenderer>();
+        }
+
         protected void SwitchMaterial2Default()
         {
+            if (m_defaultMat == null) return;
+
             if (m_img != null)
             {
                 m_img.material = m_defaultMat;
@@ -135,8 +160,15 @@ namespace RGuang.IEffect
                 m_render.material = m_defaultMat;
             }
         }
+
         protected void SwitchMaterial2Outline()
         {
+            if (m_outlineMat == null)
+            {
+                Debug.LogWarning($"[{gameObject.name}] Outline material is null, cannot switch to outline mode.");
+                return;
+            }
+
             if (m_img != null)
             {
                 m_img.material = m_outlineMat;
@@ -153,7 +185,7 @@ namespace RGuang.IEffect
 
         protected void RefreshOutlineScale()
         {
-            if (m_outlineMat)
+            if (m_outlineMat != null)
             {
                 m_outlineMat.SetFloat(m_outlineLeftID, GetOutlineLeft());
                 m_outlineMat.SetFloat(m_outlineRightID, GetOutlineRight());
@@ -161,16 +193,27 @@ namespace RGuang.IEffect
                 m_outlineMat.SetFloat(m_outlineBottomID, GetOutlineBottom());
             }
         }
+
         protected void RefreshOutlineColor()
         {
-            if (m_outlineMat) m_outlineMat.SetColor(m_outlineColorID, GetOutlineColor());
+            if (m_outlineMat != null) m_outlineMat.SetColor(m_outlineColorID, GetOutlineColor());
         }
+        #endregion
 
         #region Res Mgr
         protected void InstanceRes()
         {
             DisposeRes();
-            m_outlineMat = Instantiate(new Material(Shader.Find(m_shaderName)));
+
+            Shader shader = Shader.Find(SHADER_NAME);
+            if (shader == null)
+            {
+                Debug.LogError($"[{gameObject.name}] Cannot find shader: {SHADER_NAME}. Please ensure the shader is imported correctly.");
+                return;
+            }
+
+            m_outlineMat = new Material(shader);
+
             if (m_img != null)
             {
                 m_defaultMat = m_img.material;
@@ -187,13 +230,19 @@ namespace RGuang.IEffect
             RefreshOutlineColor();
             RefreshOutlineScale();
         }
+
         protected void DisposeRes()
         {
-            if (m_outlineMat) DestroyImmediate(m_outlineMat, true);
+            if (m_outlineMat != null)
+            {
+#if UNITY_EDITOR
+                DestroyImmediate(m_outlineMat, true);
+#else
+                Destroy(m_outlineMat);
+#endif
+            }
             m_outlineMat = null;
         }
         #endregion
-
     }
-
 }

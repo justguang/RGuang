@@ -19,7 +19,7 @@ namespace RGuang.IEffect
         [Header("溶解出的颜色"), SerializeField] private Color m_dissolveColor = Color.gray;
 
         #region Shader PropertyID
-        //溶解进度【0~1】
+        //溶解进度【0~1】0=完全显示，1=完全溶解
         private int m_dissolveValueID = Shader.PropertyToID("_DissolveValue");
         //溶解噪点
         private int m_noiseScaleID = Shader.PropertyToID("_NoiseScale");
@@ -43,22 +43,21 @@ namespace RGuang.IEffect
         //存储目标对象默认材质
         [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_defaultMat;
         //材质用的shader名
-        private readonly string m_shaderName = "Shader Graphs/RGuang-Dissolve";
+        private const string SHADER_NAME = "Shader Graphs/RGuang-Dissolve";
 
 
         #region Unity Func
         protected virtual void Awake()
         {
-            m_img = transform.GetComponent<Image>();
-            m_spriteRender = transform.GetComponent<SpriteRenderer>();
-            m_render = transform.GetComponent<MeshRenderer>();
-
+            FindTargetComponent();
             InstanceRes();
-
         }
+
         protected virtual void OnDestroy()
         {
-            SwitchMaterial2Defaul();
+            // 清理所有DOTween动画
+            DOTween.Kill(this);
+            SwitchMaterial2Default();
             DisposeRes();
         }
 
@@ -72,49 +71,41 @@ namespace RGuang.IEffect
             SetDissolveScale(m_dissolveScale);
             SetDissolveColor(m_dissolveColor);
         }
-
-        //protected virtual void Update()
-        //{
-        //    if (Input.GetKeyUp(KeyCode.A))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] dissolveController Test => update:【KeyCode.A】");
-        //        PlayDissolve(null);
-        //    }
-        //    else if (Input.GetKeyUp(KeyCode.S))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] dissolveController Test => update:【KeyCode.S】");
-        //        PlayUnDissolve(null);
-        //    }
-        //    else if (Input.GetKeyUp(KeyCode.D))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] dissolveController Test => update:【KeyCode.D】");
-        //        PlayDissolve(() => PlayUnDissolve(() => SetEnableDissolve(false)));
-        //    }
-        //}
 #endif
         #endregion
 
 
         #region Public Func
         /// <summary>
-        /// 溶解
+        /// 溶解（从显示到完全溶解）
         /// </summary>
         /// <param name="onFinishCallback">溶解完成后的回调</param>
         public virtual void PlayDissolve(Action onFinishCallback)
         {
             SetterLerpValue(1.0f);
             SetEnableDissolve(true);
-            DOTween.To(GetterLerpValue, SetterLerpValue, 0.0f, GetDissolveDuration()).SetEase(Ease.InOutQuad).OnUpdate(OnLerpUpdate).OnComplete(() => onFinishCallback?.Invoke()).SetAutoKill(true);
+            DOTween.To(GetterLerpValue, SetterLerpValue, 0.0f, GetDissolveDuration())
+                .SetEase(Ease.InOutQuad)
+                .OnUpdate(OnLerpUpdate)
+                .OnComplete(() => onFinishCallback?.Invoke())
+                .SetAutoKill(true)
+                .SetTarget(this);
         }
+
         /// <summary>
-        /// 反向溶解
+        /// 反向溶解（从溶解到显示）
         /// </summary>
         /// <param name="onFinishCallback">反向溶解完成后的回调</param>
         public virtual void PlayUnDissolve(Action onFinishCallback)
         {
             SetterLerpValue(0.0f);
             SetEnableDissolve(true);
-            DOTween.To(GetterLerpValue, SetterLerpValue, 1.0f, GetDissolveDuration()).SetEase(Ease.InOutQuad).OnUpdate(OnLerpUpdate).OnComplete(() => onFinishCallback?.Invoke()).SetAutoKill(true);
+            DOTween.To(GetterLerpValue, SetterLerpValue, 1.0f, GetDissolveDuration())
+                .SetEase(Ease.InOutQuad)
+                .OnUpdate(OnLerpUpdate)
+                .OnComplete(() => onFinishCallback?.Invoke())
+                .SetAutoKill(true)
+                .SetTarget(this);
         }
 
         #region Public Getter
@@ -155,7 +146,7 @@ namespace RGuang.IEffect
             }
             else
             {
-                SwitchMaterial2Defaul();
+                SwitchMaterial2Default();
             }
         }
         /// <summary>
@@ -173,7 +164,7 @@ namespace RGuang.IEffect
         /// <param name="newDissolveScale">大小【0~1】</param>
         public virtual void SetDissolveScale(float newDissolveScale)
         {
-            m_dissolveScale = UnityEngine.Mathf.Clamp01(newDissolveScale);
+            m_dissolveScale = Mathf.Clamp01(newDissolveScale);
             RefreshDissolveScale();
         }
         /// <summary>
@@ -182,20 +173,41 @@ namespace RGuang.IEffect
         /// <param name="newDissolvePoint">噪点数【0~max】</param>
         public virtual void SetDissolvePoint(float newDissolvePoint)
         {
-            m_dissolvePoint = UnityEngine.Mathf.Max(newDissolvePoint, 0.0f);
+            m_dissolvePoint = Mathf.Max(newDissolvePoint, 0.0f);
             RefreshNoiseScale();
         }
         /// <summary>
         /// 设置溶解总时长【秒】
         /// </summary>
         /// <param name="newDissolveDuration">时长【0~max】</param>
-        public virtual void SetDissolveDuration(float newDissolveDuration) => m_duration = UnityEngine.Mathf.Max(newDissolveDuration, 0);
+        public virtual void SetDissolveDuration(float newDissolveDuration) => m_duration = Mathf.Max(newDissolveDuration, 0);
         #endregion
         #endregion
 
+
+        #region Private Methods
+        /// <summary>
+        /// 查找目标渲染组件（按优先级：Image > SpriteRenderer > MeshRenderer）
+        /// </summary>
+        private void FindTargetComponent()
+        {
+            m_img = GetComponent<Image>();
+            if (m_img != null) return;
+
+            m_spriteRender = GetComponent<SpriteRenderer>();
+            if (m_spriteRender != null) return;
+
+            m_render = GetComponent<MeshRenderer>();
+        }
 
         protected void SwitchMaterial2Dissolve()
         {
+            if (m_dissolveMat == null)
+            {
+                Debug.LogWarning($"[{gameObject.name}] Dissolve material is null, cannot switch to dissolve mode.");
+                return;
+            }
+
             if (m_img != null)
             {
                 m_img.material = m_dissolveMat;
@@ -209,7 +221,8 @@ namespace RGuang.IEffect
                 m_render.material = m_dissolveMat;
             }
         }
-        protected void SwitchMaterial2Defaul()
+
+        protected void SwitchMaterial2Default()
         {
             if (m_img != null)
             {
@@ -224,42 +237,66 @@ namespace RGuang.IEffect
                 m_render.material = m_defaultMat;
             }
         }
+
         protected void RefreshDissolveColor()
         {
-            if (m_dissolveMat) m_dissolveMat.SetColor(m_dissolveColorID, GetDissolveColor());
+            if (m_dissolveMat != null) m_dissolveMat.SetColor(m_dissolveColorID, GetDissolveColor());
         }
+
         protected void RefreshNoiseScale()
         {
-            if (m_dissolveMat) m_dissolveMat.SetFloat(m_noiseScaleID, GetDissolvePoint());
+            if (m_dissolveMat != null) m_dissolveMat.SetFloat(m_noiseScaleID, GetDissolvePoint());
         }
+
         protected void RefreshDissolveScale()
         {
-            if (m_dissolveMat) m_dissolveMat.SetFloat(m_dissolveScaleID, GetDissolveScale());
+            if (m_dissolveMat != null) m_dissolveMat.SetFloat(m_dissolveScaleID, GetDissolveScale());
         }
+
         protected void ResetDissolveValue()
         {
             SetterLerpValue(1.0f);
             OnLerpUpdate();
         }
+
         protected void OnLerpUpdate()
         {
-            if (m_dissolveMat) m_dissolveMat.SetFloat(m_dissolveValueID, GetterLerpValue());
+            if (m_dissolveMat != null) m_dissolveMat.SetFloat(m_dissolveValueID, GetterLerpValue());
         }
+
         protected float GetterLerpValue() => m_dissolveValue;
-        protected void SetterLerpValue(float newValue) => m_dissolveValue = UnityEngine.Mathf.Clamp01(newValue);
+        protected void SetterLerpValue(float newValue) => m_dissolveValue = Mathf.Clamp01(newValue);
+        #endregion
 
 
         #region Res Mgr
         protected void DisposeRes()
         {
-            if (m_dissolveMat) DestroyImmediate(m_dissolveMat, true);
+            if (m_dissolveMat != null)
+            {
+#if UNITY_EDITOR
+                DestroyImmediate(m_dissolveMat, true);
+#else
+                Destroy(m_dissolveMat);
+#endif
+            }
             m_dissolveMat = null;
         }
+
         protected void InstanceRes()
         {
             DisposeRes();
-            m_dissolveMat = Instantiate(new Material(Shader.Find(m_shaderName)));
 
+            Shader shader = Shader.Find(SHADER_NAME);
+            if (shader == null)
+            {
+                Debug.LogError($"[{gameObject.name}] Cannot find shader: {SHADER_NAME}. Please ensure the shader is imported correctly.");
+                return;
+            }
+
+            m_dissolveMat = new Material(shader);
+
+            // 保存默认材质引用
             if (m_img != null)
             {
                 m_defaultMat = m_img.material;
@@ -272,7 +309,6 @@ namespace RGuang.IEffect
             {
                 m_defaultMat = m_render.material;
             }
-
 
             ResetDissolveValue();
             RefreshDissolveColor();

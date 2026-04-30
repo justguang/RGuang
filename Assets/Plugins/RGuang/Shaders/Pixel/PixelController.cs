@@ -37,24 +37,25 @@ namespace RGuang.IEffect
         [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_pixelMat;
         //目标默认材质
         [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_defaultMat;
+        
         //shader名
-        private readonly string m_shaderName = "Shader Graphs/RGuang-Pixel";
+        private const string SHADER_NAME = "Shader Graphs/RGuang-Pixel";
 
         #region Unity Fun
         protected virtual void Awake()
         {
-            m_img = transform.GetComponent<Image>();
-            m_spriteRender = transform.GetComponent<SpriteRenderer>();
-            m_render = transform.GetComponent<MeshRenderer>();
-            InstancRes();
-
+            FindTargetComponent();
+            InstanceRes();
         }
 
         protected virtual void OnDestroy()
         {
+            // 清理所有绑定到此对象的DOTween动画
+            DOTween.Kill(this);
             SwitchMaterial2Default();
             DisposeRes();
         }
+
 #if UNITY_EDITOR
         protected virtual void OnValidate()
         {
@@ -63,46 +64,37 @@ namespace RGuang.IEffect
             SetPixelRows(m_pixelRows);
             SetPixelColumns(m_pixelColumns);
         }
-
-        //protected virtual void Update()
-        //{
-        //    if (Input.GetKeyUp(KeyCode.A))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] pixelController Test => update:【KeyCode.A】");
-        //        SetEnablePixel(!m_enablePixel);
-        //    }
-        //    else if (Input.GetKeyUp(KeyCode.S))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] pixelController Test => update:【KeyCode.S】");
-        //        PlayPixel(null);
-        //    }
-        //    else if (Input.GetKeyUp(KeyCode.D))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] pixelController Test => update:【KeyCode.D】");
-        //        PlayPixel(() => SetEnablePixel(false));
-        //    }
-
-        //}
 #endif
         #endregion
 
         #region Public Func
         /// <summary>
-        /// 播放动画像素化
+        /// 播放动画像素化（先完全像素化，再恢复到目标值）
         /// </summary>
         /// <param name="onFinishCallback">播放动画完毕后回调</param>
         public virtual void PlayPixel(Action onFinishCallback)
         {
             int endRows = GetPixelRows();
             int endColumns = GetPixelColumns();
+            
+            // 临时设置为最大像素化程度
             SetPixelRows(2000);
             SetPixelColumns(2000);
-
             SetEnablePixel(true);
 
-            DOTween.To(GetPixelRows, SetPixelRows, endRows, GetDuartion() - 0.1f).SetEase(Ease.InOutQuad).OnUpdate(RefreshPixelRows).SetAutoKill(true);
-            DOTween.To(GetPixelColumns, SetPixelColumns, endColumns, GetDuartion()).SetEase(Ease.InOutQuad).OnUpdate(RefreshPixelColumns).OnComplete(() => onFinishCallback?.Invoke()).SetAutoKill(true);
-
+            // 动画恢复到目标值
+            DOTween.To(GetPixelRows, SetPixelRows, endRows, GetDuration() - 0.1f)
+                .SetEase(Ease.InOutQuad)
+                .OnUpdate(RefreshPixelRows)
+                .SetAutoKill(true)
+                .SetTarget(this);
+                
+            DOTween.To(GetPixelColumns, SetPixelColumns, endColumns, GetDuration())
+                .SetEase(Ease.InOutQuad)
+                .OnUpdate(RefreshPixelColumns)
+                .OnComplete(() => onFinishCallback?.Invoke())
+                .SetAutoKill(true)
+                .SetTarget(this);
         }
 
         /// <summary>
@@ -121,30 +113,33 @@ namespace RGuang.IEffect
                 SwitchMaterial2Default();
             }
         }
+
         /// <summary>
         /// 设置像素化时长【秒】
         /// </summary>
         /// <param name="newDuration"></param>
         public virtual void SetDuration(float newDuration)
         {
-            m_duration = UnityEngine.Mathf.Max(newDuration, 0.0f);
+            m_duration = Mathf.Max(newDuration, 0.0f);
         }
+
         /// <summary>
         /// 设置像素行数
         /// </summary>
         /// <param name="newRows"></param>
         public virtual void SetPixelRows(int newRows)
         {
-            m_pixelRows = UnityEngine.Mathf.Max(newRows, 1);
+            m_pixelRows = Mathf.Max(newRows, 1);
             RefreshPixelRows();
         }
+
         /// <summary>
         /// 设置像素列数
         /// </summary>
         /// <param name="newColumns"></param>
         public virtual void SetPixelColumns(int newColumns)
         {
-            m_pixelColumns = UnityEngine.Mathf.Max(newColumns, 1);
+            m_pixelColumns = Mathf.Max(newColumns, 1);
             RefreshPixelColumns();
         }
 
@@ -153,16 +148,19 @@ namespace RGuang.IEffect
         /// </summary>
         /// <returns></returns>
         public virtual bool GetEnablePixel() => m_enablePixel;
+
         /// <summary>
         /// 获取像素化动画时长【秒】
         /// </summary>
         /// <returns></returns>
-        public virtual float GetDuartion() => m_duration;
+        public virtual float GetDuration() => m_duration;
+
         /// <summary>
         /// 获取像素行数
         /// </summary>
         /// <returns></returns>
         public virtual int GetPixelRows() => m_pixelRows;
+
         /// <summary>
         /// 获取像素列数
         /// </summary>
@@ -170,6 +168,21 @@ namespace RGuang.IEffect
         public virtual int GetPixelColumns() => m_pixelColumns;
         #endregion
 
+
+        #region Private Methods
+        /// <summary>
+        /// 查找目标渲染组件（按优先级：Image > SpriteRenderer > MeshRenderer）
+        /// </summary>
+        private void FindTargetComponent()
+        {
+            m_img = GetComponent<Image>();
+            if (m_img != null) return;
+
+            m_spriteRender = GetComponent<SpriteRenderer>();
+            if (m_spriteRender != null) return;
+
+            m_render = GetComponent<MeshRenderer>();
+        }
 
         protected void SwitchMaterial2Default()
         {
@@ -186,8 +199,15 @@ namespace RGuang.IEffect
                 m_render.material = m_defaultMat;
             }
         }
+
         protected void SwitchMaterial2Pixel()
         {
+            if (m_pixelMat == null)
+            {
+                Debug.LogWarning($"[{gameObject.name}] Pixel material is null, cannot switch to pixel mode.");
+                return;
+            }
+
             if (m_img != null)
             {
                 m_img.material = m_pixelMat;
@@ -202,21 +222,31 @@ namespace RGuang.IEffect
             }
         }
 
-
         protected void RefreshPixelRows()
         {
-            if (m_pixelMat) m_pixelMat.SetFloat(m_pixelAmountRowsID, GetPixelRows());
-        }
-        protected void RefreshPixelColumns()
-        {
-            if (m_pixelMat) m_pixelMat.SetFloat(m_pixelAmountColumnsID, GetPixelColumns());
+            if (m_pixelMat != null) m_pixelMat.SetFloat(m_pixelAmountRowsID, GetPixelRows());
         }
 
+        protected void RefreshPixelColumns()
+        {
+            if (m_pixelMat != null) m_pixelMat.SetFloat(m_pixelAmountColumnsID, GetPixelColumns());
+        }
+        #endregion
+
         #region Res Mgr
-        protected void InstancRes()
+        protected void InstanceRes()
         {
             DisposeRes();
-            m_pixelMat = Instantiate(new Material(Shader.Find(m_shaderName)));
+
+            Shader shader = Shader.Find(SHADER_NAME);
+            if (shader == null)
+            {
+                Debug.LogError($"[{gameObject.name}] Cannot find shader: {SHADER_NAME}. Please ensure the shader is imported correctly.");
+                return;
+            }
+
+            m_pixelMat = new Material(shader);
+
             if (m_img != null)
             {
                 m_defaultMat = m_img.material;
@@ -230,17 +260,23 @@ namespace RGuang.IEffect
                 m_defaultMat = m_render.material;
             }
 
-
             RefreshPixelRows();
             RefreshPixelColumns();
         }
+
         protected void DisposeRes()
         {
-            if (m_pixelMat) DestroyImmediate(m_pixelMat, true);
+            if (m_pixelMat != null)
+            {
+#if UNITY_EDITOR
+                DestroyImmediate(m_pixelMat, true);
+#else
+                Destroy(m_pixelMat);
+#endif
+            }
             m_pixelMat = null;
         }
         #endregion
-
     }
 
 }

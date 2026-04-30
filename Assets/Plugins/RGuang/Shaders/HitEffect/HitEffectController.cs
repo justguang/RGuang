@@ -1,7 +1,6 @@
 using System;
 using DG.Tweening;
 using RGuang.Attribute;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -35,7 +34,7 @@ namespace RGuang.IEffect
         //目标默认材质
         [SerializeField, ReadWriteInspector(Mode = Mode.InSpector)] private Material m_defaultMat;
         //shader名
-        private readonly string m_shaderName = "Shader Graphs/RGuang-HitEffect";
+        private const string SHADER_NAME = "Shader Graphs/RGuang-HitEffect";
 
         //效果动画进度
         private float m_lerpAmount;
@@ -43,15 +42,14 @@ namespace RGuang.IEffect
         #region Unity Fun
         protected virtual void Awake()
         {
-            m_img = transform.GetComponent<Image>();
-            m_spriteRender = transform.GetComponent<SpriteRenderer>();
-            m_render = transform.GetComponent<MeshRenderer>();
-
-            InstenceRes();
+            FindTargetComponent();
+            InstanceRes();
         }
 
         protected virtual void OnDestroy()
         {
+            // 清理所有DOTween动画
+            DOTween.Kill(this);
             SwitchMaterial2Default();
             DisposeRes();
         }
@@ -63,25 +61,6 @@ namespace RGuang.IEffect
             SetHitEffecDuration(m_duration);
             SetColor(m_color);
         }
-
-        //protected virtual void Update()
-        //{
-        //    if (Input.GetKeyUp(KeyCode.A))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] hitEffectController Test => update:【KeyCode.A】");
-        //        PlayHitEffect(null);
-        //    }
-        //    else if (Input.GetKeyUp(KeyCode.S))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] hitEffectController Test => update:【KeyCode.S】");
-        //        PlayUnHitEffect(null);
-        //    }
-        //    else if (Input.GetKeyUp(KeyCode.D))
-        //    {
-        //        Debug.Log($"[{this.gameObject}] hitEffectController Test => update:【KeyCode.D】");
-        //        PlayHitEffect(() => PlayUnHitEffect(() => SetEnableHitEffect(false)));
-        //    }
-        //}
 #endif
         #endregion
 
@@ -95,8 +74,14 @@ namespace RGuang.IEffect
         {
             SetterLerpValue(0.0f);
             SetEnableHitEffect(true);
-            DOTween.To(GetterLerpValue, SetterLerpValue, 1.0f, GetDuration()).SetEase(Ease.OutExpo).OnUpdate(OnLerpUpdate).OnComplete(() => onFinishCalback?.Invoke()).SetAutoKill(true);
+            DOTween.To(GetterLerpValue, SetterLerpValue, 1.0f, GetDuration())
+                .SetEase(Ease.OutExpo)
+                .OnUpdate(OnLerpUpdate)
+                .OnComplete(() => onFinishCalback?.Invoke())
+                .SetAutoKill(true)
+                .SetTarget(this);
         }
+
         /// <summary>
         /// 播放反向受击特效
         /// </summary>
@@ -105,8 +90,14 @@ namespace RGuang.IEffect
         {
             SetterLerpValue(1.0f);
             SetEnableHitEffect(true);
-            DOTween.To(GetterLerpValue, SetterLerpValue, 0.0f, GetDuration()).SetEase(Ease.InExpo).OnUpdate(OnLerpUpdate).OnComplete(() => onFinishCalback?.Invoke()).SetAutoKill(true);
+            DOTween.To(GetterLerpValue, SetterLerpValue, 0.0f, GetDuration())
+                .SetEase(Ease.InExpo)
+                .OnUpdate(OnLerpUpdate)
+                .OnComplete(() => onFinishCalback?.Invoke())
+                .SetAutoKill(true)
+                .SetTarget(this);
         }
+
         /// <summary>
         /// 缓动到目标效果
         /// </summary>
@@ -114,12 +105,18 @@ namespace RGuang.IEffect
         /// <param name="onFinishCallback">缓动完成后的回调</param>
         public virtual void DoTarget(float targetValue, Action onFinishCallback)
         {
-            targetValue = UnityEngine.Mathf.Clamp01(targetValue);
+            targetValue = Mathf.Clamp01(targetValue);
             if (GetEnableHitEffect() == false) SetEnableHitEffect(true);
-            DOTween.To(GetterLerpValue, SetterLerpValue, targetValue, GetDuration()).SetEase(Ease.InOutExpo).OnUpdate(OnLerpUpdate).OnComplete(() => onFinishCallback?.Invoke()).SetAutoKill(true);
+            DOTween.To(GetterLerpValue, SetterLerpValue, targetValue, GetDuration())
+                .SetEase(Ease.InOutExpo)
+                .OnUpdate(OnLerpUpdate)
+                .OnComplete(() => onFinishCallback?.Invoke())
+                .SetAutoKill(true)
+                .SetTarget(this);
         }
 
         public virtual bool GetEnableHitEffect() => m_enableHitEfect;
+
         public virtual void SetEnableHitEffect(bool enableHitEffect)
         {
             m_enableHitEfect = enableHitEffect;
@@ -132,12 +129,16 @@ namespace RGuang.IEffect
                 SwitchMaterial2Default();
             }
         }
+
         public virtual float GetDuration() => m_duration;
+
         public virtual void SetHitEffecDuration(float newDuration)
         {
-            m_duration = UnityEngine.Mathf.Max(newDuration, 0.0f);
+            m_duration = Mathf.Max(newDuration, 0.0f);
         }
+
         public virtual Color GetColor() => m_color;
+
         public virtual void SetColor(Color newColor)
         {
             m_color = newColor;
@@ -145,6 +146,21 @@ namespace RGuang.IEffect
         }
         #endregion
 
+
+        #region Private Methods
+        /// <summary>
+        /// 查找目标渲染组件（按优先级：Image > SpriteRenderer > MeshRenderer）
+        /// </summary>
+        private void FindTargetComponent()
+        {
+            m_img = GetComponent<Image>();
+            if (m_img != null) return;
+
+            m_spriteRender = GetComponent<SpriteRenderer>();
+            if (m_spriteRender != null) return;
+
+            m_render = GetComponent<MeshRenderer>();
+        }
 
         protected void SwitchMaterial2Default()
         {
@@ -161,8 +177,15 @@ namespace RGuang.IEffect
                 m_render.material = m_defaultMat;
             }
         }
+
         protected void SwitchMaterial2HitEffect()
         {
+            if (m_hitEffectMat == null)
+            {
+                Debug.LogWarning($"[{gameObject.name}] HitEffect material is null, cannot switch to hit effect mode.");
+                return;
+            }
+
             if (m_img != null)
             {
                 m_img.material = m_hitEffectMat;
@@ -176,22 +199,35 @@ namespace RGuang.IEffect
                 m_render.material = m_hitEffectMat;
             }
         }
+
         protected void RefreshHitEffectColor()
         {
-            if (m_hitEffectMat) m_hitEffectMat.SetColor(m_hitEffectColorID, GetColor());
+            if (m_hitEffectMat != null) m_hitEffectMat.SetColor(m_hitEffectColorID, GetColor());
         }
+
         protected void OnLerpUpdate()
         {
-            if (m_hitEffectMat) m_hitEffectMat.SetFloat(m_hitEffectAmountID, GetterLerpValue());
+            if (m_hitEffectMat != null) m_hitEffectMat.SetFloat(m_hitEffectAmountID, GetterLerpValue());
         }
+
         protected float GetterLerpValue() => m_lerpAmount;
-        protected void SetterLerpValue(float newValue) => m_lerpAmount = UnityEngine.Mathf.Clamp01(newValue);
+        protected void SetterLerpValue(float newValue) => m_lerpAmount = Mathf.Clamp01(newValue);
+        #endregion
 
         #region Res Mgr
-        protected void InstenceRes()
+        protected void InstanceRes()
         {
             DisposeRes();
-            m_hitEffectMat = Instantiate(new Material(Shader.Find(m_shaderName)));
+
+            Shader shader = Shader.Find(SHADER_NAME);
+            if (shader == null)
+            {
+                Debug.LogError($"[{gameObject.name}] Cannot find shader: {SHADER_NAME}. Please ensure the shader is imported correctly.");
+                return;
+            }
+
+            m_hitEffectMat = new Material(shader);
+
             if (m_img != null)
             {
                 m_defaultMat = m_img.material;
@@ -207,13 +243,20 @@ namespace RGuang.IEffect
 
             RefreshHitEffectColor();
         }
+
         protected void DisposeRes()
         {
-            if (m_hitEffectMat) DestroyImmediate(m_hitEffectMat, true);
+            if (m_hitEffectMat != null)
+            {
+#if UNITY_EDITOR
+                DestroyImmediate(m_hitEffectMat, true);
+#else
+                Destroy(m_hitEffectMat);
+#endif
+            }
             m_hitEffectMat = null;
         }
         #endregion
-
     }
 
 }

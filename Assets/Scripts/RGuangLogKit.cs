@@ -98,6 +98,7 @@ namespace CardGame
             RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Gray, "---------------- 分割线 ----------------------------");
 
 
+
             RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.White, " -- 白 --");
             RGuang.LogKit.Log.Info(RGuang.LogKit.Color.Gray.Format("-- 灰 --"));
             RGuang.LogKit.Log.Info(RGuang.LogKit.Color.Format("-- 黑 --", RGuang.LogKit.Color.Black));
@@ -109,9 +110,9 @@ namespace CardGame
             RGuang.LogKit.Log.Info("-- 紫 --".ColorStr(RGuang.LogKit.Color.Magenta));
             RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Gray, "----------------" + "分割线".RedStr() + "----------------------------");
             "-- 暗灰 --".ColorInfo(RGuang.LogKit.Color.DarkGray);
-            "-- 暗红 --".DarkRedStr();
-            "-- 暗绿 --".ColorStr(System.ConsoleColor.DarkGreen);
-            "-- 暗蓝 --".DarkBlueStr();
+            RGuang.LogKit.Log.Info("-- 暗红 --".DarkRedStr());
+            RGuang.LogKit.Log.Info("-- 暗绿 --".ColorStr(System.ConsoleColor.DarkGreen));
+            RGuang.LogKit.Log.Info("-- 暗蓝 --".DarkBlueStr());
             RGuang.LogKit.Log.Info(RGuang.LogKit.Color.DarkYellow.Format("-- 暗黄 --"));
             RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkCyan, "-- 暗青 --");
             RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkMagenta, "-- 暗紫 --");

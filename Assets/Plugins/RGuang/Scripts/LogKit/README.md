@@ -98,25 +98,26 @@
 	RGuang.LogKit.Log.TestPrint_Doge2(Color.DarkYellow);
 	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Gray, "---------------- 分割线 ----------------------------");
 
-
 	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.White, " -- 白 --");
-	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Gray, "-- 灰 --");
-	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Black, "-- 黑 --");
-	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Red, "-- 红 --");
-	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Green, "-- 绿 --");
-	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Blue, "-- 蓝 --");
-	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Yellow, "-- 黄 --");
-	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Cyan, "-- 青 --");
-	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Magenta, "-- 紫 --");
-	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Gray, "---------------- 分割线 ----------------------------");
-	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkGray, "-- 暗灰 --");
-	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkRed, "-- 暗红 --");
-	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkGreen, "-- 暗绿 --");
-	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkBlue, "-- 暗蓝 --");
-	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkYellow, "-- 暗黄 --");
+	RGuang.LogKit.Log.Info(RGuang.LogKit.Color.Gray.Format("-- 灰 --"));
+	RGuang.LogKit.Log.Info(RGuang.LogKit.Color.Format("-- 黑 --", RGuang.LogKit.Color.Black));
+	RGuang.LogKit.Log.Info(RGuang.LogKit.Color.Format("-- 红 --", UnityEngine.Color.red));
+	RGuang.LogKit.Log.Info(RGuang.LogKit.Color.Format("-- 绿 --", System.ConsoleColor.Green));
+	RGuang.LogKit.Log.Info("-- 蓝 --".BlueStr());
+	RGuang.LogKit.Log.Info("-- 黄 --".ColorStr(UnityEngine.Color.yellow));
+	RGuang.LogKit.Log.Info("-- 青 --".CyanStr());
+	RGuang.LogKit.Log.Info("-- 紫 --".ColorStr(RGuang.LogKit.Color.Magenta));
+	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Gray, "----------------" + "分割线".RedStr() + "----------------------------");
+	"-- 暗灰 --".ColorInfo(RGuang.LogKit.Color.DarkGray);
+	"-- 暗红 --".DarkRedStr();
+	"-- 暗绿 --".ColorStr(System.ConsoleColor.DarkGreen);
+	"-- 暗蓝 --".DarkBlueStr();
+	RGuang.LogKit.Log.Info(RGuang.LogKit.Color.DarkYellow.Format("-- 暗黄 --"));
 	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkCyan, "-- 暗青 --");
 	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.DarkMagenta, "-- 暗紫 --");
 	RGuang.LogKit.Log.ColorInfo(RGuang.LogKit.Color.Gray, $" ↑↑↑ RGuang.Info 日志初始化End↑↑↑  时间=>{DateTime.Now.ToString("yyyy-MM-dd.HH")}");
+
+
 
 
 

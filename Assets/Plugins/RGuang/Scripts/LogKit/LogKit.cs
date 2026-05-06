@@ -10,7 +10,6 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Runtime.ExceptionServices;
-using System.Security;
 using System.Text;
 using System.Threading;
 using UnityEngine;
@@ -375,6 +374,38 @@ namespace RGuang.LogKit
                 default: return new Color(1.0f, 1.0f, 1.0f, 1.0f);
             }
         }
+        public static string BlackStr(string str) => Format(str, Black);
+        public static string BlackStr(object obj) => Format(obj, Black);
+        public static string BlueStr(string str) => Format(str, Blue);
+        public static string BlueStr(object obj) => Format(obj, Blue);
+        public static string CyanStr(string str) => Format(str, Cyan);
+        public static string CyanStr(object obj) => Format(obj, Cyan);
+        public static string DarkBlueStr(string str) => Format(str, DarkBlue);
+        public static string DarkBlueStr(object obj) => Format(obj, DarkBlue);
+        public static string DarkCyanStr(string str) => Format(str, DarkCyan);
+        public static string DarkCyanStr(object obj) => Format(obj, DarkCyan);
+        public static string DarkGrayStr(string str) => Format(str, DarkGray);
+        public static string DarkGrayStr(object obj) => Format(obj, DarkGray);
+        public static string DarkGreenStr(string str) => Format(str, DarkGreen);
+        public static string DarkGreenStr(object obj) => Format(obj, DarkGreen);
+        public static string DarkMagentaStr(string str) => Format(str, DarkMagenta);
+        public static string DarkMagentaStr(object obj) => Format(obj, DarkMagenta);
+        public static string DarkRedStr(string str) => Format(str, DarkRed);
+        public static string DarkRedStr(object obj) => Format(obj, DarkRed);
+        public static string DarkYellowStr(string str) => Format(str, DarkYellow);
+        public static string DarkYellowStr(object obj) => Format(obj, DarkYellow);
+        public static string GrayStr(string str) => Format(str, Gray);
+        public static string GrayStr(object obj) => Format(obj, Gray);
+        public static string GreenStr(string str) => Format(str, Green);
+        public static string GreenStr(object obj) => Format(obj, Green);
+        public static string MagentaStr(string str) => Format(str, Magenta);
+        public static string MagentaStr(object obj) => Format(obj, Magenta);
+        public static string RedStr(string str) => Format(str, Red);
+        public static string RedStr(object obj) => Format(obj, Red);
+        public static string YellowStr(string str) => Format(str, Yellow);
+        public static string YellowStr(object obj) => Format(obj, Yellow);
+        public static string WhiteStr(string str) => Format(str, White);
+        public static string WhiteStr(object obj) => Format(obj, White);
         public static Color Black => new Color(0.0f, 0.0f, 0.0f, 0.0f);
         public static Color Blue => new Color(0.0f, 0.0f, 1.0f, 1.0f);
         public static Color Cyan => new Color(0.0f, 1.0f, 1.0f, 1.0f);
@@ -542,7 +573,7 @@ namespace RGuang.LogKit
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append($"LanguageCode[{RGuang.LogKit.Color.Format(LanguageCode, RGuang.LogKit.Color.Cyan)}], NativeLanguage[{RGuang.LogKit.Color.Format(NativeLanguage, RGuang.LogKit.Color.Cyan)}]. 日志类型 [{RGuang.LogKit.Color.Format(LoggerType.ToString(), RGuang.LogKit.Color.White)}]");
+            sb.Append($"LanguageCode[{LanguageCode.CyanStr()}], NativeLanguage[{NativeLanguage.GreenStr()}]. 日志类型 [{LoggerType}]");
             sb.Append($"\n日志启用等级：");
             if ((LogLevel & LoggerLevel.Info) != 0)
                 sb.Append("Info、");
@@ -559,7 +590,7 @@ namespace RGuang.LogKit
             sb.Append($"\n日志内容前缀标记 [{LogPrefix}]");
             sb.Append($"\n日志前缀与具体内容分割符号 [{LogSeparate}]");
             sb.Append($"\n日志是否保存到日志文件 [{EnableSave}]");
-            sb.Append($"\n日志文件保存路径 [{RGuang.LogKit.Color.Format(SavePath, RGuang.LogKit.Color.Green)}]");
+            sb.Append($"\n日志文件保存路径 [{SavePath.GreenStr()}]");
             sb.Append($"\n日志保存的文件名 [{LanguageCode + DateTime.UtcNow.ToLocalTime().ToString("yyyy-MM-dd.HH@") + SaveName}]");
 
             return sb.ToString();

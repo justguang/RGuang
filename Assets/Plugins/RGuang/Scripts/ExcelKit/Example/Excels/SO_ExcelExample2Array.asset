@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 8
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3eb94bf94860aa45ba59334b80e31a3, type: 3}
+  m_Name: SO_ExcelExample2Array
+  m_EditorClassIdentifier: 
+  DataLst:
+  - Id: 1
+    Name: item1
+    IntArr: e7030000
+    BoolArr: 0100
+    StringArr:
+    - "\u597D"
+    - "\u770B"
+  - Id: 2
+    Name: item2
+    IntArr: 0200000016000000170000004f01000043000000
+    BoolArr: 0100
+    StringArr:
+    - "\u4F60\u597D"
+  - Id: 3
+    Name: "\u5343\u95EE"
+    IntArr: 030000000000000002000000
+    BoolArr: 0100
+    StringArr:
+    - h
+    - e
+    - l
+    - l
+    - o
+    - w
+    - o
+    - r
+    - d
+  - Id: 4
+    Name: ppp
+    IntArr: 03000000000000000200000000000000
+    BoolArr: 010000
+    StringArr: []

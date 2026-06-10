@@ -18,6 +18,9 @@ MonoBehaviour:
     Price: 999
     Grade: 2
     Description: "\u590D\u6D3B\u6B21\u6570\u52A01"
+    IntArr: 
+    BoolArr: 
+    StringArr: []
     Nothing2: 
     SP2: 
     OP2: 
@@ -28,6 +31,9 @@ MonoBehaviour:
     Price: 2
     Grade: 0
     Description: "\u6062\u590D\u751F\u547D\u503C"
+    IntArr: 
+    BoolArr: 
+    StringArr: []
     Nothing2: 22
     SP2: 44
     OP2: 66
@@ -38,6 +44,9 @@ MonoBehaviour:
     Price: 3
     Grade: 0
     Description: "\u6062\u590D\u6CD5\u529B\u503C"
+    IntArr: 
+    BoolArr: 
+    StringArr: []
     Nothing2: bb
     SP2: dd
     OP2: gg
@@ -48,6 +57,9 @@ MonoBehaviour:
     Price: 2
     Grade: 0
     Description: "\u7ACB\u5373\u89E3\u9664\u4E2D\u6BD2\u72B6\u6001"
+    IntArr: 
+    BoolArr: 
+    StringArr: []
     Nothing2: -2
     SP2: -4
     OP2: -6

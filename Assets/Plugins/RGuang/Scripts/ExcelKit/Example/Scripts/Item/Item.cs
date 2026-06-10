@@ -15,6 +15,9 @@ namespace RGuang.ExcelKit.Example
         public int Price;
         public EnumGradeType Grade;
         public string Description;
+        public int[] IntArr;
+        public bool[] BoolArr;
+        public string[] StringArr;
         [SerializeField] protected string Nothing2;
         [SerializeField] protected string SP2;
         [SerializeField] protected string OP2;

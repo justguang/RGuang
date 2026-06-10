@@ -89,10 +89,7 @@
 
 ## 📦 导入Unity方式
 
-### 方式一：UnityPackage（推荐）
-下载发行版RGuang中的unitypackage导入到项目中
-
-### 方式二：Git URL安装
+### 方式一：Git URL安装（推荐）
 需要支持 git 包路径查询参数的 Unity 版本（Unity >= 2019.3.4f1，Unity >= 2020.1a21）。
 
 在Unity包管理器中添加：
@@ -100,7 +97,7 @@
 https://gitee.com/justguang/RGuang.git?path=Assets/Plugins/RGuang
 ```
 
-### 方式三：修改manifest.json
+### 方式二：修改manifest.json
 在 `Packages/manifest.json` 的 dependencies 中添加：
 ```json
 {
